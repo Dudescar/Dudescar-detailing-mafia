@@ -23,7 +23,7 @@ export function PublicShell({
     <ServiceLanguageProvider>
       <div className="studio-page min-h-dvh overflow-x-clip selection:bg-[#bc1520] selection:text-white">
         <SiteHeader
-          logoUrl={site.settings?.logo_url || "/dcdm-logo.webp"}
+          logoUrl={site.settings?.logo_url || ""}
           businessName={businessName}
           services={site.services}
         />

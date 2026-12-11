@@ -427,7 +427,7 @@ insert into public.site_settings (
   1,
   'Dudes Car Detailing Mafia',
   'Dudes Car Detailing Mafia',
-  '/dcdm-logo.webp',
+  '/dcdm-logo.png',
   '/favicon.png',
   '919999999999',
   '+91 99999 99999',
