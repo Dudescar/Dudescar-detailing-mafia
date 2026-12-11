@@ -5,5 +5,11 @@
       "path": "/api/cron/keepalive",
       "schedule": "0 9 * * 1,4"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": true
+    }
+  }
 }
