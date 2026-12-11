@@ -62,7 +62,7 @@ export function ServiceCarousel({
           setVisible(isIn);
           if (isIn) setCardsRevealed(true);
         },
-        { threshold: 0.12 }
+        { threshold: 0.02, rootMargin: "0px 0px -20px 0px" }
       );
       observer.observe(node);
     }

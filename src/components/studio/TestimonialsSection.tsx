@@ -44,7 +44,7 @@ export function TestimonialsSection({
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.02, rootMargin: "0px 0px -20px 0px" }
     );
 
     observer.observe(node);
@@ -60,41 +60,43 @@ export function TestimonialsSection({
   const rest = slashIndex === -1 ? "" : safeIndex.slice(slashIndex + 1);
 
   const content = (
-    <ScrollReveal>
-      <div className="section-heading">
-        <div>
-          <p className={`section-index ${lightSurface ? "light-index" : ""}`}>
-            <span>{prefix}</span>
-            {rest}
-          </p>
-          <h2 id="testimonials-title" className="display-title mt-3">
-            {title}
-          </h2>
-        </div>
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          {description && (
-            <p
-              className={`max-w-[36ch] text-sm leading-6 sm:text-right ${
-                lightSurface ? "text-neutral-700" : "text-stone-300"
-              }`}
-            >
-              {description}
+    <>
+      <ScrollReveal>
+        <div className="section-heading">
+          <div>
+            <p className={`section-index ${lightSurface ? "light-index" : ""}`}>
+              <span>{prefix}</span>
+              {rest}
             </p>
-          )}
-          {showViewAll && (
-            <Link
-              href="/testimonials"
-              className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold ${
-                lightSurface
-                  ? "text-[#a81525] hover:text-[#222326]"
-                  : "text-[#ff9297] hover:text-white"
-              }`}
-            >
-              All customer feedback <Arrow className="size-4" />
-            </Link>
-          )}
+            <h2 id="testimonials-title" className="display-title mt-3">
+              {title}
+            </h2>
+          </div>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            {description && (
+              <p
+                className={`max-w-[36ch] text-sm leading-6 sm:text-right ${
+                  lightSurface ? "text-neutral-700" : "text-stone-300"
+                }`}
+              >
+                {description}
+              </p>
+            )}
+            {showViewAll && (
+              <Link
+                href="/testimonials"
+                className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold ${
+                  lightSurface
+                    ? "text-[#a81525] hover:text-[#222326]"
+                    : "text-[#ff9297] hover:text-white"
+                }`}
+              >
+                All customer feedback <Arrow className="size-4" />
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {swipeOnMobile && testimonials.length > 1 && (
         <p
@@ -181,7 +183,7 @@ export function TestimonialsSection({
           </div>
         ))}
       </div>
-    </ScrollReveal>
+    </>
   );
 
   if (lightSurface) {
