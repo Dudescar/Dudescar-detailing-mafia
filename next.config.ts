@@ -25,7 +25,7 @@ export default function createNextConfig(phase: string): NextConfig {
         },
         {
           source:
-            "/:file(dcdm-logo\\.webp|studio-silver\\.webp|studio-car\\.png|detailing-process\\.png|hero-car\\.png|car-care-logo\\.png|favicon\\.png)",
+            "/:file(dcdm-logo\\.png|dcdm-logo\\.webp|studio-silver\\.webp|studio-car\\.png|detailing-process\\.png|hero-car\\.png|car-care-logo\\.png|favicon\\.png)",
           headers: [
             {
               key: "Cache-Control",

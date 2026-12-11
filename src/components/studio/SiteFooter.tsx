@@ -88,7 +88,7 @@ export function SiteFooter({
           <div className="flex items-start gap-4 pb-2 text-left md:flex-col md:items-start md:gap-0 md:pb-0">
             <div className="shrink-0">
               <BrandLogo
-                src={settings?.logo_url || "/dcdm-logo.webp"}
+                src={settings?.logo_url || ""}
                 studioName={businessName}
                 href="/"
                 footer

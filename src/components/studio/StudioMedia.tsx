@@ -40,7 +40,7 @@ export function StudioImage({
 }
 
 export function BrandLogo({
-  src = "/dcdm-logo.webp",
+  src = "",
   studioName = "Dudes Car Detailing Mafia",
   href = "/",
   footer = false,
