@@ -103,7 +103,7 @@ export function HeroMedia({ hero }: { hero: HeroContent }) {
   }, []);
 
   if (!hero.media_enabled) {
-    return <div className="hero-photo bg-[#111214]" aria-hidden="true" />;
+    return <div className="hero-photo bg-[var(--hero-media-bg,#000000)]" aria-hidden="true" />;
   }
 
   const desktopImg = hero.desktop_image_url || hero.mobile_image_url;
@@ -139,7 +139,7 @@ export function HeroMedia({ hero }: { hero: HeroContent }) {
   // without downloading both videos simultaneously.
   if (isDesktop === undefined) {
     return (
-      <div className="hero-photo bg-[#0e1012]">
+      <div className="hero-photo bg-[var(--hero-media-bg,#000000)]">
         {desktopImg && (
           <StudioImage
             src={desktopImg}

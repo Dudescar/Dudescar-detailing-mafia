@@ -85,34 +85,40 @@ export function SiteFooter({
     >
       <div className="studio-shell pt-10 pb-8 md:pt-14">
         <div className="grid gap-x-10 gap-y-5 md:grid-cols-2 md:gap-y-8 lg:grid-cols-4">
-          <div className="flex flex-col items-center pb-2 text-center md:items-start md:pb-0 md:text-left">
-            <BrandLogo
-              src={settings?.logo_url || "/dcdm-logo.webp"}
-              studioName={businessName}
-              href="/"
-              footer
-            />
-            <p className="mt-3 text-sm font-medium text-white">{businessName}</p>
-            {settings?.footer_description && (
-              <p className="mt-2 max-w-[30ch] text-sm leading-6 text-stone-400">
-                {settings.footer_description}
+          <div className="flex items-start gap-4 pb-2 text-left md:flex-col md:items-start md:gap-0 md:pb-0">
+            <div className="shrink-0">
+              <BrandLogo
+                src={settings?.logo_url || "/dcdm-logo.webp"}
+                studioName={businessName}
+                href="/"
+                footer
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-white md:mt-3">
+                {businessName}
               </p>
-            )}
-            {socials.length > 0 && (
-              <div className="mt-4 flex flex-wrap justify-center gap-3 md:justify-start">
-                {socials.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-9 items-center gap-1 rounded-md border border-white/10 px-3 text-xs font-medium text-stone-300 transition-colors hover:border-[#ff9297]/50 hover:text-[#ff9297]"
-                  >
-                    {social.label} <Arrow className="size-3" />
-                  </a>
-                ))}
-              </div>
-            )}
+              {settings?.footer_description && (
+                <p className="mt-1.5 max-w-[30ch] text-xs leading-5 text-stone-400 md:mt-2 md:text-sm md:leading-6">
+                  {settings.footer_description}
+                </p>
+              )}
+              {socials.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2 md:mt-4 md:gap-3">
+                  {socials.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1 rounded-md border border-white/10 px-3 text-xs font-medium text-stone-300 transition-colors hover:border-[#ff9297]/50 hover:text-[#ff9297]"
+                    >
+                      {social.label} <Arrow className="size-3" />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <FooterAccordion

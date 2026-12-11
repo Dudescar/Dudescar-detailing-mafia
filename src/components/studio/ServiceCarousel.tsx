@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { ServiceItem } from "@/types/cms";
 import { Arrow } from "@/components/studio/StudioIcons";
 import { StudioImage } from "@/components/studio/StudioMedia";
+import {
+  getLocalizedServiceBoxText,
+  useServiceLanguage,
+} from "@/components/studio/ServiceLanguageContext";
 
 function moveServices(rail: HTMLElement, direction: -1 | 1, reduceMotion: boolean) {
   const first = rail.children[0] as HTMLElement | undefined;
@@ -39,6 +43,7 @@ export function ServiceCarousel({
   const [cardsRevealed, setCardsRevealed] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [paused, setPaused] = useState(false);
+  const { language } = useServiceLanguage();
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -155,51 +160,57 @@ export function ServiceCarousel({
         }}
         className="service-rail relative -mb-12 flex snap-x snap-mandatory gap-3 overflow-x-auto pt-3 pb-14"
       >
-        {services.map((service, index) => (
-          <div
-            key={service.id}
-            style={{
-              transitionDelay: cardsRevealed
-                ? `${Math.min(index, 8) * 140}ms`
-                : "0ms",
-            }}
-            className={`flex w-[min(84%,19rem)] shrink-0 snap-start transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 lg:w-[20rem] ${
-              cardsRevealed
-                ? "translate-y-0 scale-100 opacity-100"
-                : "translate-y-14 scale-[0.92] opacity-0"
-            }`}
-          >
-            <Link
-              href={`/services/${service.slug}`}
-              className="service-card-sweep group flex w-full flex-col overflow-hidden rounded-xl bg-[#222326] text-white"
+        {services.map((service, index) => {
+          const copy = getLocalizedServiceBoxText(service, language);
+          return (
+            <div
+              key={service.id}
+              style={{
+                transitionDelay: cardsRevealed
+                  ? `${Math.min(index, 8) * 140}ms`
+                  : "0ms",
+              }}
+              className={`flex w-[min(84%,19rem)] shrink-0 snap-start transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 lg:w-[20rem] ${
+                cardsRevealed
+                  ? "translate-y-0 scale-100 opacity-100"
+                  : "translate-y-14 scale-[0.92] opacity-0"
+              }`}
             >
-              <div className="relative z-10 aspect-[1.05] overflow-hidden bg-[#29292c]">
-                <StudioImage
-                  src={service.image_url}
-                  alt={service.title}
-                  className="size-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-black/85 text-xs font-semibold text-white">
-                  {service.number}
-                </span>
-              </div>
-              <div className="relative z-10 flex grow flex-col items-start p-5">
-                <span className="text-xs font-semibold tracking-wide text-[#ff9297] transition-colors duration-300 group-hover:text-white/95">
-                  {service.tag}
-                </span>
-                <h3 className="mt-2 text-2xl leading-[1.08] tracking-[-0.04em] transition-colors duration-300 group-hover:text-white">
-                  {service.title}
-                </h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-stone-300 transition-colors duration-300 group-hover:text-white/90">
-                  {service.description}
-                </p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-[#ff9297] transition-colors duration-300 group-hover:text-white">
-                  Explore treatment <Arrow className="size-3.5" />
-                </span>
-              </div>
-            </Link>
-          </div>
-        ))}
+              <Link
+                href={`/services/${service.slug}`}
+                className="service-card-sweep group flex w-full flex-col overflow-hidden rounded-xl bg-[#222326] text-white"
+              >
+                <div className="relative z-10 aspect-[1.05] overflow-hidden bg-[#29292c]">
+                  <StudioImage
+                    src={service.image_url}
+                    alt={service.title}
+                    className="size-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-black/85 text-xs font-semibold text-white">
+                    {service.number}
+                  </span>
+                </div>
+                <div
+                  className="relative z-10 flex grow flex-col items-start p-5"
+                  lang={language}
+                >
+                  <span className="text-xs font-semibold tracking-wide text-[#ff9297] transition-colors duration-300 group-hover:text-white/95">
+                    {copy.tag}
+                  </span>
+                  <h3 className="mt-2 text-2xl leading-[1.08] tracking-[-0.04em] transition-colors duration-300 group-hover:text-white">
+                    {copy.title}
+                  </h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-stone-300 transition-colors duration-300 group-hover:text-white/90">
+                    {copy.description}
+                  </p>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-[#ff9297] transition-colors duration-300 group-hover:text-white">
+                    {copy.exploreLabel} <Arrow className="size-3.5" />
+                  </span>
+                </div>
+              </Link>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
