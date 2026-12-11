@@ -19,7 +19,7 @@ export default function createNextConfig(phase: string): NextConfig {
           headers: [
             {
               key: "Cache-Control",
-              value: "public, max-age=31536000, immutable",
+              value: "public, max-age=3600, must-revalidate",
             },
           ],
         },
@@ -29,7 +29,7 @@ export default function createNextConfig(phase: string): NextConfig {
           headers: [
             {
               key: "Cache-Control",
-              value: "public, max-age=31536000, immutable",
+              value: "public, max-age=3600, must-revalidate",
             },
           ],
         },
