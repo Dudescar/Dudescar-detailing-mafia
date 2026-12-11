@@ -120,6 +120,11 @@ export function EnquiryForm({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (step < 4) {
+      nextStep();
+      return;
+    }
+
     const issue = validateStep(step);
     if (issue) {
       setError(issue);
@@ -569,6 +574,7 @@ export function EnquiryForm({
 
         {step < 4 ? (
           <button
+            key="step-next-btn"
             type="button"
             onClick={nextStep}
             className="studio-button"
@@ -577,6 +583,7 @@ export function EnquiryForm({
           </button>
         ) : (
           <button
+            key="step-submit-btn"
             type="submit"
             disabled={submitting}
             className="studio-button disabled:opacity-50"

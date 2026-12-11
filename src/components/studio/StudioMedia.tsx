@@ -64,7 +64,7 @@ export function BrandLogo({
         <img
           src={src}
           alt=""
-          className={footer ? "h-20 w-auto" : "h-12 w-auto md:h-14"}
+          className={footer ? "h-14 w-auto md:h-20" : "h-12 w-auto md:h-14"}
           onError={() => setFailed(true)}
         />
       )}

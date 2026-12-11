@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollProgressBar() {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (isAdmin) return;
     let rafId = 0;
 
     function updateProgress() {
@@ -36,12 +40,14 @@ export function ScrollProgressBar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [isAdmin]);
+
+  if (isAdmin) return null;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] bg-white/5"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[70] hidden h-[3px] bg-white/5 md:block"
     >
       <div
         ref={barRef}

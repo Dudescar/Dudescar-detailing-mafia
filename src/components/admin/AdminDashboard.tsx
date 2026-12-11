@@ -6,13 +6,13 @@ import {
   Award,
   Car,
   CheckCircle2,
+  ClipboardList,
   ImageIcon,
   Info,
   LayoutDashboard,
   ListChecks,
   LogOut,
   Menu,
-  MessageSquare,
   RefreshCw,
   Settings,
   Sparkles,
@@ -27,7 +27,7 @@ import {
   type ConfirmRequest,
 } from "@/components/admin/AdminPrimitives";
 import {
-  VALID_ADMIN_SECTIONS,
+  normalizeAdminSection,
   type AdminSectionKey,
 } from "@/lib/admin-sections";
 import { DashboardOverview } from "@/components/admin/sections/DashboardOverview";
@@ -76,13 +76,13 @@ export interface AdminInitialPayload {
 
 const SIDEBAR_ITEMS = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { key: "orders", label: "Orders", icon: ClipboardList },
   { key: "hero", label: "Hero Banner", icon: Sparkles },
   { key: "about", label: "About", icon: Info },
   { key: "services", label: "Services", icon: Wrench },
   { key: "gallery", label: "Gallery", icon: ImageIcon },
   { key: "brands", label: "Brands", icon: Car },
   { key: "process", label: "Process", icon: ListChecks },
-  { key: "enquiries", label: "Enquiries", icon: MessageSquare },
   { key: "testimonials", label: "Customer Feedback", icon: Star },
   { key: "settings", label: "Website Settings", icon: Settings },
 ] as const;
@@ -186,9 +186,7 @@ export function AdminDashboard({
   }
 
   function switchTab(next: string) {
-    const validNext = VALID_ADMIN_SECTIONS.has(next)
-      ? (next as AdminSectionKey)
-      : "dashboard";
+    const validNext = normalizeAdminSection(next);
     setActiveTab(validNext);
     setMobileMenuOpen(false);
     if (typeof window !== "undefined") {
@@ -198,7 +196,7 @@ export function AdminDashboard({
     }
   }
 
-  const newEnquiriesCount = enquiries.filter((e) => e.status === "New").length;
+  const newOrdersCount = enquiries.filter((e) => e.status === "New").length;
 
   return (
     <div className="min-h-dvh bg-[#151618] text-[#f5f3f0] lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
@@ -253,7 +251,7 @@ export function AdminDashboard({
                   <Icon className="size-4 shrink-0" />
                   {item.label}
                 </span>
-                {item.key === "enquiries" && newEnquiriesCount > 0 && (
+                {item.key === "orders" && newOrdersCount > 0 && (
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] ${
                       active
@@ -261,7 +259,7 @@ export function AdminDashboard({
                         : "bg-[#bc1520] text-white"
                     }`}
                   >
-                    {newEnquiriesCount}
+                    {newOrdersCount}
                   </span>
                 )}
               </button>
@@ -415,7 +413,7 @@ export function AdminDashboard({
             />
           )}
 
-          {activeTab === "enquiries" && (
+          {activeTab === "orders" && (
             <EnquiriesSection
               enquiries={enquiries}
               setEnquiries={setEnquiries}
