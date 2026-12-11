@@ -57,7 +57,8 @@ export function SiteHeader({
                 ? "Switch service language to English"
                 : "Switch service language to Malayalam"
             }
-            className={`group relative inline-flex h-8 items-center justify-between gap-1.5 overflow-hidden rounded-full border px-2.5 transition-colors duration-300 sm:h-[44px] sm:gap-2 sm:px-3.5 ${
+            style={{ clipPath: "inset(0 round 9999px)" }}
+            className={`group relative isolate inline-flex h-9 items-center justify-between gap-2 overflow-hidden rounded-full border px-3 transition-colors duration-300 sm:h-[44px] sm:px-3.5 ${
               language === "ml"
                 ? "border-[#bc1520] bg-[#18191c] text-white"
                 : "border-white/15 bg-[#18191c] text-white hover:border-white/30"
@@ -66,13 +67,13 @@ export function SiteHeader({
             {/* Radial crimson flood expanding smoothly from the right dot */}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 rounded-full bg-[#bc1520] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:right-3 ${
-                language === "ml" ? "scale-[20]" : "scale-0"
+              className={`pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 transform-gpu rounded-full bg-[#bc1520] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:right-3 ${
+                language === "ml" ? "scale-[22]" : "scale-0"
               }`}
             />
 
             {/* Vertically sliding ENGLISH <-> മലയാളം label */}
-            <span className="relative z-10 inline-grid h-[18px] overflow-hidden text-[10px] leading-none font-semibold tracking-wide whitespace-nowrap sm:h-5 sm:text-xs">
+            <span className="relative z-10 inline-grid h-5 overflow-hidden text-[11px] leading-none font-semibold tracking-wide whitespace-nowrap sm:text-xs">
               <span
                 className={`col-start-1 row-start-1 flex items-center justify-center transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   language === "en"
@@ -96,23 +97,23 @@ export function SiteHeader({
             {/* Right indicator: crimson dot morphing into dark circle with arrow */}
             <span
               aria-hidden="true"
-              className="relative z-10 grid size-[18px] shrink-0 place-items-center sm:size-6"
+              className="relative z-10 grid size-5 shrink-0 place-items-center sm:size-6"
             >
               <span
-                className={`size-2 rounded-full bg-[#bc1520] shadow-[0_0_10px_rgba(188,21,32,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:size-2.5 ${
+                className={`size-2.5 transform-gpu rounded-full bg-[#bc1520] shadow-[0_0_10px_rgba(188,21,32,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   language === "ml"
                     ? "scale-0 opacity-0"
-                    : "scale-100 opacity-100 group-hover:scale-125"
+                    : "scale-100 opacity-100 [@media(hover:hover)]:group-hover:scale-125"
                 }`}
               />
               <span
-                className={`absolute inset-0 grid place-items-center rounded-full bg-[#151618] text-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute inset-0 grid transform-gpu place-items-center rounded-full bg-[#151618] text-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   language === "ml"
                     ? "scale-100 opacity-100"
                     : "scale-0 opacity-0"
                 }`}
               >
-                <ArrowRight className="size-2.5 sm:size-3.5" />
+                <ArrowRight className="size-3 sm:size-3.5" />
               </span>
             </span>
           </button>

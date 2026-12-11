@@ -223,8 +223,8 @@ export default async function HomePage() {
         className="w-full bg-[#eeece8] py-8 text-[#222326] sm:py-12"
         aria-labelledby="services-title"
       >
-        <ScrollReveal>
-          <div className="studio-shell">
+        <div className="studio-shell">
+          <ScrollReveal>
             <div className="section-heading">
               <div>
                 <p className="section-index light-index">
@@ -248,9 +248,9 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-            <ServiceCarousel services={services} lightSurface />
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
+          <ServiceCarousel services={services} lightSurface />
+        </div>
       </section>
 
       {settings && (
@@ -301,31 +301,31 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-
-            {processSteps.length > 0 && (
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {processSteps.map((step, index) => (
-                  <ScrollReveal
-                    key={step.id}
-                    variant="card"
-                    delay={index * 0.09}
-                    className="flex"
-                  >
-                    <article className="card-pop w-full rounded-lg bg-[#eeece8] p-5 text-[#222326] sm:p-6">
-                      <div className="flex items-center justify-between text-[#a81525]">
-                        <span className="text-xs font-semibold">{step.number}</span>
-                        <ProcessIcon name={step.icon_name} />
-                      </div>
-                      <h3 className="mt-4 text-2xl tracking-[-0.04em]">{step.title}</h3>
-                      <p className="mt-1 text-sm leading-6 text-neutral-700">
-                        {step.description}
-                      </p>
-                    </article>
-                  </ScrollReveal>
-                ))}
-              </div>
-            )}
           </ScrollReveal>
+
+          {processSteps.length > 0 && (
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {processSteps.map((step, index) => (
+                <ScrollReveal
+                  key={step.id}
+                  variant="card"
+                  delay={index * 0.09}
+                  className="flex"
+                >
+                  <article className="card-pop w-full rounded-lg bg-[#eeece8] p-5 text-[#222326] sm:p-6">
+                    <div className="flex items-center justify-between text-[#a81525]">
+                      <span className="text-xs font-semibold">{step.number}</span>
+                      <ProcessIcon name={step.icon_name} />
+                    </div>
+                    <h3 className="mt-4 text-2xl tracking-[-0.04em]">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-neutral-700">
+                      {step.description}
+                    </p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -390,78 +390,78 @@ export default async function HomePage() {
                   View full gallery <Arrow className="size-4" />
                 </Link>
               </div>
-
-              <div className="grid gap-3 md:grid-cols-[1.45fr_1fr] md:items-center">
-                {/* Left large featured showcase centered relative to right column */}
-                <ScrollReveal variant="card" delay={0}>
-                  <Link
-                    href="/gallery"
-                    className="card-pop group block overflow-hidden rounded-xl bg-[#222326]"
-                  >
-                    <div className="overflow-hidden">
-                      {renderMedia(leftItem, "aspect-[1.55]")}
-                    </div>
-                    <div className="flex justify-between gap-4 p-4 text-sm text-stone-200">
-                      <span className="group-hover:text-white">
-                        {leftItem.caption}
-                      </span>
-                      <span className="text-[#ff9297]">01</span>
-                    </div>
-                  </Link>
-                </ScrollReveal>
-
-                {/* Right column: 2nd & 3rd side-by-side on mobile, stacked vertically on tablet/desktop */}
-                {(rightTopItem || rightBottomItem) && (
-                  <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-3">
-                    {rightTopItem && (
-                      <ScrollReveal variant="card" delay={0.1}>
-                        <Link
-                          href="/gallery"
-                          className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
-                        >
-                          <div className="overflow-hidden">
-                            {renderMedia(
-                              rightTopItem,
-                              "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
-                            )}
-                          </div>
-                          <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
-                            <span className="line-clamp-1 group-hover:text-white">
-                              {rightTopItem.caption}
-                            </span>
-                            <span className="shrink-0 text-[#ff9297]">02</span>
-                          </div>
-                        </Link>
-                      </ScrollReveal>
-                    )}
-
-                    {rightBottomItem && (
-                      <ScrollReveal variant="card" delay={0.2}>
-                        <Link
-                          href="/gallery"
-                          className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
-                        >
-                          <div className="overflow-hidden">
-                            {renderMedia(
-                              rightBottomItem,
-                              "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
-                            )}
-                          </div>
-                          <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
-                            <span className="line-clamp-1 group-hover:text-white">
-                              {rightBottomItem.caption}
-                            </span>
-                            <span className="shrink-0 text-[#ff9297]">
-                              {rightTopItem ? "03" : "02"}
-                            </span>
-                          </div>
-                        </Link>
-                      </ScrollReveal>
-                    )}
-                  </div>
-                )}
-              </div>
             </ScrollReveal>
+
+            <div className="grid gap-3 md:grid-cols-[1.45fr_1fr] md:items-center">
+              {/* Left large featured showcase centered relative to right column */}
+              <ScrollReveal variant="card" delay={0}>
+                <Link
+                  href="/gallery"
+                  className="card-pop group block overflow-hidden rounded-xl bg-[#222326]"
+                >
+                  <div className="overflow-hidden">
+                    {renderMedia(leftItem, "aspect-[1.55]")}
+                  </div>
+                  <div className="flex justify-between gap-4 p-4 text-sm text-stone-200">
+                    <span className="group-hover:text-white">
+                      {leftItem.caption}
+                    </span>
+                    <span className="text-[#ff9297]">01</span>
+                  </div>
+                </Link>
+              </ScrollReveal>
+
+              {/* Right column: 2nd & 3rd side-by-side on mobile, stacked vertically on tablet/desktop */}
+              {(rightTopItem || rightBottomItem) && (
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-3">
+                  {rightTopItem && (
+                    <ScrollReveal variant="card" delay={0.1}>
+                      <Link
+                        href="/gallery"
+                        className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
+                      >
+                        <div className="overflow-hidden">
+                          {renderMedia(
+                            rightTopItem,
+                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
+                          )}
+                        </div>
+                        <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
+                          <span className="line-clamp-1 group-hover:text-white">
+                            {rightTopItem.caption}
+                          </span>
+                          <span className="shrink-0 text-[#ff9297]">02</span>
+                        </div>
+                      </Link>
+                    </ScrollReveal>
+                  )}
+
+                  {rightBottomItem && (
+                    <ScrollReveal variant="card" delay={0.2}>
+                      <Link
+                        href="/gallery"
+                        className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
+                      >
+                        <div className="overflow-hidden">
+                          {renderMedia(
+                            rightBottomItem,
+                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
+                          )}
+                        </div>
+                        <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
+                          <span className="line-clamp-1 group-hover:text-white">
+                            {rightBottomItem.caption}
+                          </span>
+                          <span className="shrink-0 text-[#ff9297]">
+                            {rightTopItem ? "03" : "02"}
+                          </span>
+                        </div>
+                      </Link>
+                    </ScrollReveal>
+                  )}
+                </div>
+              )}
+            </div>
           </section>
         );
       })()}

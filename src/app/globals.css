@@ -252,7 +252,8 @@
     pointer-events: none;
   }
 
-  .service-card-sweep:focus-visible::before {
+  .service-card-sweep:focus-visible::before,
+  .service-card-sweep:active::before {
     transform: translate3d(0, 0, 0);
   }
 
@@ -433,34 +434,7 @@ html:has(.menu-drawer[open]) {
     scroll-behavior: auto;
   }
 
-  @keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-enter {
-  animation: hero-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-enter-delay-1 {
-  animation: hero-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
-}
-
-.hero-enter-delay-2 {
-  animation: hero-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
-}
-
-.hero-enter-delay-3 {
-  animation: hero-enter 720ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
-}
-
-.marquee-track {
+  .marquee-track {
     width: 100%;
     animation: none;
   }
