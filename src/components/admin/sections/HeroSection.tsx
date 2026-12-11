@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Film, ImageIcon, Monitor, Save, Smartphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Film, ImageIcon, Monitor, Pause, Play, Save, Smartphone } from "lucide-react";
 import { Field, PanelCard, type AdminApiFn } from "@/components/admin/AdminPrimitives";
 import { MediaUploader } from "@/components/admin/MediaUploader";
 import type { HeroContent } from "@/types/cms";
@@ -20,6 +20,26 @@ export function HeroSection({
   onError: (msg: string) => void;
 }) {
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    setPreviewPlaying(false);
+    if (previewVideoRef.current) {
+      previewVideoRef.current.pause();
+      previewVideoRef.current.currentTime = 0;
+    }
+  }, [previewMode, hero.desktop_video_url, hero.mobile_video_url, hero.media_type]);
+
+  function togglePreviewVideo() {
+    const el = previewVideoRef.current;
+    if (!el) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }
 
   function update<K extends keyof HeroContent>(key: K, value: HeroContent[K]) {
     setHero((prev) => ({ ...prev, [key]: value }));
@@ -375,12 +395,15 @@ export function HeroSection({
           {hero.media_enabled && previewMediaUrl ? (
             previewIsVideo ? (
               <video
+                ref={previewVideoRef}
                 key={previewMediaUrl}
                 src={previewMediaUrl}
                 muted
                 loop
-                autoPlay
                 playsInline
+                preload="metadata"
+                onPlay={() => setPreviewPlaying(true)}
+                onPause={() => setPreviewPlaying(false)}
                 className="absolute inset-0 size-full object-cover"
               />
             ) : (
@@ -391,8 +414,29 @@ export function HeroSection({
               />
             )
           ) : null}
+          {previewIsVideo && (
+            <button
+              type="button"
+              onClick={togglePreviewVideo}
+              aria-label={previewPlaying ? "Pause hero preview video" : "Play hero preview video"}
+              className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[#bc1520]"
+            >
+              {previewPlaying ? (
+                <>
+                  <Pause className="size-3.5 fill-current" /> Pause Video
+                </>
+              ) : (
+                <>
+                  <Play className="size-3.5 fill-current" /> Play Video
+                </>
+              )}
+            </button>
+          )}
           <div
+            onClick={previewIsVideo ? togglePreviewVideo : undefined}
             className={`relative z-10 flex h-full flex-col ${
+              previewIsVideo ? "cursor-pointer" : ""
+            } ${
               previewMode === "mobile"
                 ? "justify-end bg-gradient-to-t from-black/85 via-black/30 to-black/50 p-5"
                 : "justify-start bg-gradient-to-r from-black/80 via-black/35 to-transparent p-7 pt-8"

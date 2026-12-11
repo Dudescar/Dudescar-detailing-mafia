@@ -116,12 +116,13 @@ export default async function HomePage() {
       {hero && (
         <section
           id="home"
-          className="hero-shell"
+          className="w-full bg-[var(--hero-backdrop-bg,#000000)] pb-10 sm:pb-14"
           aria-labelledby="hero-title"
         >
-          <div
-            className={`hero-stage ${hasMobileHeroVideo ? "hero-stage--mobile-video" : ""}`}
-          >
+          <div className="hero-shell">
+            <div
+              className={`hero-stage ${hasMobileHeroVideo ? "hero-stage--mobile-video" : ""}`}
+            >
             <HeroMedia hero={hero} />
             <div className="hero-copy">
               <h1 id="hero-title" className="hero-title hero-enter">
@@ -213,12 +214,13 @@ export default async function HomePage() {
               ))}
             </dl>
           )}
+          </div>
         </section>
       )}
 
       <section
         id="services"
-        className="studio-section w-full bg-[#eeece8] py-8 text-[#222326] sm:py-12"
+        className="w-full bg-[#eeece8] py-8 text-[#222326] sm:py-12"
         aria-labelledby="services-title"
       >
         <ScrollReveal>

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Arrow, MenuIcon } from "@/components/studio/StudioIcons";
 import { BrandLogo } from "@/components/studio/StudioMedia";
+import { useServiceLanguage } from "@/components/studio/ServiceLanguageContext";
 import type { ServiceItem } from "@/types/cms";
 
 export function SiteHeader({
@@ -18,6 +19,7 @@ export function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesExpanded, setServicesExpanded] = useState(false);
+  const { language, setLanguage } = useServiceLanguage();
   const drawer = useRef<HTMLDialogElement>(null);
 
   function openMenu() {
@@ -42,10 +44,78 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#151618]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 bg-[var(--hero-backdrop-bg,#000000)]/95 backdrop-blur-xl">
       <div className="studio-shell flex h-17 items-center justify-between gap-3 md:h-20">
         <BrandLogo src={logoUrl} studioName={businessName} href="/" />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setLanguage(language === "en" ? "ml" : "en")}
+            aria-pressed={language === "ml"}
+            aria-label={
+              language === "ml"
+                ? "Switch service language to English"
+                : "Switch service language to Malayalam"
+            }
+            className={`group relative inline-flex h-8 items-center justify-between gap-1.5 overflow-hidden rounded-full border px-2.5 transition-colors duration-300 sm:h-[44px] sm:gap-2 sm:px-3.5 ${
+              language === "ml"
+                ? "border-[#bc1520] bg-[#18191c] text-white"
+                : "border-white/15 bg-[#18191c] text-white hover:border-white/30"
+            }`}
+          >
+            {/* Radial crimson flood expanding smoothly from the right dot */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 rounded-full bg-[#bc1520] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:right-3 ${
+                language === "ml" ? "scale-[20]" : "scale-0"
+              }`}
+            />
+
+            {/* Vertically sliding ENGLISH <-> മലയാളം label */}
+            <span className="relative z-10 inline-grid h-[18px] overflow-hidden text-[10px] leading-none font-semibold tracking-wide whitespace-nowrap sm:h-5 sm:text-xs">
+              <span
+                className={`col-start-1 row-start-1 flex items-center justify-center transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  language === "en"
+                    ? "translate-y-0 opacity-100"
+                    : "-translate-y-5 opacity-0"
+                }`}
+              >
+                ENGLISH
+              </span>
+              <span
+                className={`col-start-1 row-start-1 flex items-center justify-center transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  language === "ml"
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-5 opacity-0"
+                }`}
+              >
+                മലയാളം
+              </span>
+            </span>
+
+            {/* Right indicator: crimson dot morphing into dark circle with arrow */}
+            <span
+              aria-hidden="true"
+              className="relative z-10 grid size-[18px] shrink-0 place-items-center sm:size-6"
+            >
+              <span
+                className={`size-2 rounded-full bg-[#bc1520] shadow-[0_0_10px_rgba(188,21,32,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:size-2.5 ${
+                  language === "ml"
+                    ? "scale-0 opacity-0"
+                    : "scale-100 opacity-100 group-hover:scale-125"
+                }`}
+              />
+              <span
+                className={`absolute inset-0 grid place-items-center rounded-full bg-[#151618] text-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  language === "ml"
+                    ? "scale-100 opacity-100"
+                    : "scale-0 opacity-0"
+                }`}
+              >
+                <ArrowRight className="size-2.5 sm:size-3.5" />
+              </span>
+            </span>
+          </button>
           <Link href="/contact" className="studio-button hidden lg:inline-flex">
             Book a consultation <Arrow className="size-4" />
           </Link>

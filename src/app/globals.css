@@ -5,6 +5,13 @@
 }
 
 @layer base {
+  :root {
+    /* Hero Banner Background Colors (Previous values saved in comments for easy revert) */
+    --hero-backdrop-bg: #000000; /* Previous grey: #151618 */
+    --hero-top-glow: none; /* Previous grey glow: radial-gradient(ellipse 85% 20rem at 50% 8rem, #26272a, transparent) */
+    --hero-media-bg: #000000; /* Previous dark slate-grey: #0e1012 */
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -62,7 +69,7 @@
 
 @layer components {
   .studio-page {
-    background: radial-gradient(ellipse 85% 20rem at 50% 8rem, #26272a, transparent);
+    background: var(--hero-top-glow);
   }
 
   .studio-shell {
@@ -146,7 +153,7 @@
     grid-area: 1 / 1;
     overflow: hidden;
     border-radius: 0.75rem;
-    background-color: #0e1012;
+    background-color: var(--hero-media-bg);
   }
 
   .hero-photo > * {
@@ -161,7 +168,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(8, 9, 11, 0.86), rgba(8, 9, 11, 0.6) 46%, transparent 78%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.6) 46%, transparent 78%);
   }
 
   .hero-copy {
@@ -320,9 +327,9 @@
   .hero-shell .hero-photo::after {
     background: linear-gradient(
       180deg,
-      rgba(8, 9, 11, 0.38) 0%,
-      rgba(8, 9, 11, 0.22) 45%,
-      rgba(8, 9, 11, 0.88) 100%
+      rgba(0, 0, 0, 0.38) 0%,
+      rgba(0, 0, 0, 0.22) 45%,
+      rgba(0, 0, 0, 0.88) 100%
     );
   }
 
@@ -383,8 +390,8 @@
 
   .hero-photo::after {
     background:
-      linear-gradient(120deg, rgba(8, 9, 11, 0.87), rgba(8, 9, 11, 0.38) 38%, transparent 67%),
-      linear-gradient(270deg, rgba(8, 9, 11, 0.52), transparent 44%);
+      linear-gradient(120deg, rgba(0, 0, 0, 0.87), rgba(0, 0, 0, 0.38) 38%, transparent 67%),
+      linear-gradient(270deg, rgba(0, 0, 0, 0.52), transparent 44%);
   }
 
   .hero-copy {
