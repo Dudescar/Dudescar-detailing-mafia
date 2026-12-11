@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ExternalLink, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   Field,
   PanelCard,
@@ -44,7 +52,7 @@ export function ServicesSection({
 }) {
   const [editing, setEditing] = useState<ServiceItem | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const [benefitsText, setBenefitsText] = useState("");
+  const [newBenefit, setNewBenefit] = useState("");
   const [newFeatureTitle, setNewFeatureTitle] = useState("");
   const [newFeatureDesc, setNewFeatureDesc] = useState("");
 
@@ -59,7 +67,7 @@ export function ServicesSection({
     const nextOrder =
       services.reduce((max, s) => Math.max(max, s.sort_order), 0) + 1;
     setIsNew(true);
-    setBenefitsText("");
+    setNewBenefit("");
     setEditing({
       id: "",
       slug: "",
@@ -81,8 +89,30 @@ export function ServicesSection({
 
   function openEditModal(service: ServiceItem) {
     setIsNew(false);
-    setBenefitsText((service.benefits ?? []).join("\n"));
-    setEditing({ ...service });
+    setNewBenefit("");
+    setEditing({ ...service, benefits: [...(service.benefits ?? [])] });
+  }
+
+  function addBenefitItem() {
+    const trimmed = newBenefit.trim();
+    if (!trimmed) return;
+    setEditing((prev) =>
+      prev
+        ? { ...prev, benefits: [...(prev.benefits ?? []), trimmed] }
+        : null
+    );
+    setNewBenefit("");
+  }
+
+  function removeBenefitItem(index: number) {
+    setEditing((prev) =>
+      prev
+        ? {
+            ...prev,
+            benefits: (prev.benefits ?? []).filter((_, idx) => idx !== index),
+          }
+        : null
+    );
   }
 
   async function handleSaveService() {
@@ -93,10 +123,11 @@ export function ServicesSection({
     }
 
     const cleanSlug = editing.slug.trim() || slugify(editing.title);
-    const benefits = benefitsText
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
+    const pendingBenefit = newBenefit.trim();
+    const benefits = [
+      ...(editing.benefits ?? []).map((line) => line.trim()).filter(Boolean),
+      ...(pendingBenefit ? [pendingBenefit] : []),
+    ];
 
     const payload = {
       ...editing,
@@ -115,6 +146,7 @@ export function ServicesSection({
         setServices((prev) =>
           [...prev, data].sort((a, b) => a.sort_order - b.sort_order)
         );
+        setNewBenefit("");
         setEditing(data);
         setIsNew(false);
       }
@@ -468,7 +500,7 @@ export function ServicesSection({
               </div>
 
               <Field
-                label="Short Summary (Cards & Dropdown)"
+                label="Short Summary (Service Cards)"
                 textarea
                 value={editing.description}
                 onChange={(v) =>
@@ -489,13 +521,68 @@ export function ServicesSection({
                 }
               />
 
-              <Field
-                label="Benefits (One per line)"
-                textarea
-                value={benefitsText}
-                placeholder={"Self-healing top coat\n10-year UV warranty"}
-                onChange={setBenefitsText}
-              />
+              <div className="space-y-3 rounded-xl border border-white/10 bg-[#151618] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#ff9297]">
+                  Key Benefits ({(editing.benefits ?? []).length}) — shown with tick marks
+                </p>
+                {(editing.benefits ?? []).map((benefit, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#1e1f21] px-3 py-2.5"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <CheckCircle2 className="size-4 shrink-0 text-[#ff9297]" />
+                      <input
+                        type="text"
+                        value={benefit}
+                        onChange={(e) =>
+                          setEditing((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  benefits: (prev.benefits ?? []).map((b, i) =>
+                                    i === idx ? e.target.value : b
+                                  ),
+                                }
+                              : null
+                          )
+                        }
+                        className="min-w-0 flex-1 bg-transparent text-sm text-white focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeBenefitItem(idx)}
+                      aria-label="Remove benefit"
+                      className="text-stone-400 hover:text-red-300"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                ))}
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={newBenefit}
+                    onChange={(e) => setNewBenefit(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addBenefitItem();
+                      }
+                    }}
+                    placeholder="e.g. Self-healing top coat"
+                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#1e1f21] px-3 py-2 text-xs text-white placeholder:text-stone-500 focus:border-[#ff858c] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={addBenefitItem}
+                    className="shrink-0 rounded-lg bg-[#2a2b2e] px-3 py-2 text-xs font-semibold text-white hover:bg-[#bc1520]"
+                  >
+                    + Add Benefit
+                  </button>
+                </div>
+              </div>
 
               <MediaUploader
                 label="Cover Image"

@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { loadAdminPayload } from "@/lib/admin-loader";
 import {
+  normalizeAdminSection,
   VALID_ADMIN_SECTIONS,
-  type AdminSectionKey,
 } from "@/lib/admin-sections";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function AdminSectionPage({
   return (
     <AdminDashboard
       initial={initial}
-      initialTab={section as AdminSectionKey}
+      initialTab={normalizeAdminSection(section)}
     />
   );
 }

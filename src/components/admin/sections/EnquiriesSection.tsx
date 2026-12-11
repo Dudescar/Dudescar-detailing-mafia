@@ -80,7 +80,7 @@ export function EnquiriesSection({
         },
       },
       "save-enq",
-      `Updated enquiry ${selected.reference_number}.`
+      `Updated order ${selected.reference_number}.`
     );
     if (ok && data) {
       setEnquiries((prev) =>
@@ -92,14 +92,14 @@ export function EnquiriesSection({
 
   function deleteEnquiry(item: EnquiryItem) {
     requestConfirm({
-      title: `Delete enquiry ${item.reference_number}?`,
-      message: `This will permanently delete the booking enquiry from ${item.full_name}.`,
+      title: `Delete order ${item.reference_number}?`,
+      message: `This will permanently delete the booking order from ${item.full_name}.`,
       onConfirm: async () => {
         const { ok } = await apiRequest(
           "DELETE",
           { table: "enquiries", id: item.id },
           `del-enq-${item.id}`,
-          `Deleted enquiry ${item.reference_number}.`
+          `Deleted order ${item.reference_number}.`
         );
         if (ok) {
           setEnquiries((prev) => prev.filter((e) => e.id !== item.id));
@@ -111,8 +111,8 @@ export function EnquiriesSection({
 
   return (
     <PanelCard
-      title="Customer Enquiries"
-      subtitle="Search, filter by date or service, update status, and contact customers directly on WhatsApp."
+      title="Customer Orders"
+      subtitle="All booked services and WhatsApp enquiries with customer, vehicle, schedule details, status tracking, and direct WhatsApp contact."
     >
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
@@ -160,7 +160,7 @@ export function EnquiriesSection({
 
       {filtered.length === 0 ? (
         <p className="py-8 text-center text-sm text-stone-400">
-          No enquiries match your current filters.
+          No orders match your current filters.
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -398,7 +398,7 @@ export function EnquiriesSection({
                   onClick={saveEnquiryUpdates}
                   className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#bc1520] px-5 text-xs font-semibold text-white hover:bg-[#9f1420] disabled:opacity-50"
                 >
-                  <Save className="size-3.5" /> Save Enquiry
+                  <Save className="size-3.5" /> Save Order
                 </button>
               </div>
             </div>

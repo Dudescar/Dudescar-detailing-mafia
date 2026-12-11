@@ -47,7 +47,7 @@ export default async function ContactPage({
         </p>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:items-start">
-          <aside className="space-y-4 rounded-2xl border border-white/10 bg-[#1e1f21] p-6">
+          <aside className="order-2 space-y-4 rounded-2xl border border-white/10 bg-[#1e1f21] p-6 lg:order-1">
             <h2 className="text-lg font-medium text-white">{businessName}</h2>
 
             <div className="space-y-4 pt-2 text-sm text-stone-300">
@@ -115,10 +115,12 @@ export default async function ContactPage({
             )}
           </aside>
 
-          <EnquiryForm
-            services={services}
-            initialServiceSlug={params.service}
-          />
+          <div className="order-1 lg:order-2">
+            <EnquiryForm
+              services={services}
+              initialServiceSlug={params.service}
+            />
+          </div>
         </div>
       </section>
     </PublicShell>
