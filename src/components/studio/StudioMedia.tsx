@@ -3,6 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 
+const LOCAL_PUBLIC_ASSET_RE =
+  /^\/(?:dcdm-logo\.(?:png|webp)|studio-silver\.webp|studio-car\.png|detailing-process\.png|hero-car\.png|car-care-logo\.png)$/i;
+
+function resolveMediaSrc(raw: string): string {
+  if (!raw) return raw;
+  // Append a cache-busting revision to local root assets so browsers that cached
+  // earlier builds immediately fetch the updated binary images.
+  if (LOCAL_PUBLIC_ASSET_RE.test(raw)) {
+    return `${raw}?v=2`;
+  }
+  return raw;
+}
+
 export function StudioImage({
   src,
   alt,
@@ -15,8 +28,9 @@ export function StudioImage({
   eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = resolveMediaSrc(src);
 
-  if (failed || !src) {
+  if (failed || !resolvedSrc) {
     return (
       <div
         className={`${className} grid place-items-center bg-[#29292c] text-sm text-stone-300`}
@@ -28,7 +42,7 @@ export function StudioImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       className={className}
       loading={eager ? "eager" : "lazy"}
@@ -51,6 +65,7 @@ export function BrandLogo({
   footer?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = resolveMediaSrc(src);
 
   return (
     <Link
@@ -58,13 +73,13 @@ export function BrandLogo({
       className="inline-flex min-h-11 shrink-0 items-center"
       aria-label={`${studioName} home`}
     >
-      {failed || !src ? (
+      {failed || !resolvedSrc ? (
         <span className="text-xl font-semibold text-white">{studioName}</span>
       ) : (
         <img
-          src={src}
+          src={resolvedSrc}
           alt=""
-          className={footer ? "h-14 w-auto md:h-20" : "h-12 w-auto md:h-14"}
+          className={footer ? "h-16 w-auto md:h-20" : "h-12 w-auto md:h-14"}
           onError={() => setFailed(true)}
         />
       )}
