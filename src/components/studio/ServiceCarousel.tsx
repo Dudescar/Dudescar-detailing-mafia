@@ -55,21 +55,43 @@ export function ServiceCarousel({
 
     const node = rail.current;
     let observer: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    const revealCards = () => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setCardsRevealed(true));
+      });
+    };
+
+    const checkRect = () => {
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+        revealCards();
+      }
+    };
+
     if (node) {
+      checkRect();
       observer = new IntersectionObserver(
         (entries) => {
           const isIn = Boolean(entries[0]?.isIntersecting);
           setVisible(isIn);
-          if (isIn) setCardsRevealed(true);
+          if (isIn) revealCards();
         },
-        { threshold: 0.02, rootMargin: "0px 0px -20px 0px" }
+        { threshold: 0.01, rootMargin: "40px 0px -10px 0px" }
       );
       observer.observe(node);
+      window.addEventListener("scroll", checkRect, { passive: true });
     }
 
     return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
       media.removeEventListener("change", onChange);
       observer?.disconnect();
+      window.removeEventListener("scroll", checkRect);
     };
   }, []);
 
@@ -158,7 +180,7 @@ export function ServiceCarousel({
             navigate(event.key === "ArrowLeft" ? -1 : 1);
           }
         }}
-        className="service-rail relative -mb-12 flex snap-x snap-mandatory gap-3 overflow-x-auto pt-3 pb-14"
+        className="service-rail relative -mb-12 mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-3 pb-14 md:mx-0 md:px-0"
       >
         {services.map((service, index) => {
           const copy = getLocalizedServiceBoxText(service, language);
@@ -170,7 +192,7 @@ export function ServiceCarousel({
                   ? `${Math.min(index, 8) * 140}ms`
                   : "0ms",
               }}
-              className={`flex w-[min(84%,19rem)] shrink-0 snap-start transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 lg:w-[20rem] ${
+              className={`flex w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 md:w-[min(84%,19rem)] md:snap-start lg:w-[20rem] ${
                 cardsRevealed
                   ? "translate-y-0 scale-100 opacity-100"
                   : "translate-y-14 scale-[0.92] opacity-0"
