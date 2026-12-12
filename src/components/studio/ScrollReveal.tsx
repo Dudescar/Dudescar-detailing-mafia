@@ -25,24 +25,46 @@ export function ScrollReveal({
       return;
     }
 
-    const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-      const raf = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
+    let revealed = false;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    const trigger = () => {
+      if (revealed) return;
+      revealed = true;
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setVisible(true));
+      });
+    };
+
+    const checkRect = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+        trigger();
+      }
+    };
+
+    checkRect();
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
+          trigger();
           observer.disconnect();
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.01, rootMargin: "40px 0px -10px 0px" }
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", checkRect, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer.disconnect();
+      window.removeEventListener("scroll", checkRect);
+    };
   }, []);
 
   const hiddenTransform =
@@ -53,7 +75,10 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
-      style={delay > 0 ? { transitionDelay: `${delay}s` } : undefined}
+      style={{
+        willChange: "transform, opacity",
+        ...(delay > 0 ? { transitionDelay: `${delay}s` } : {}),
+      }}
       className={`transform-gpu transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none ${
         visible ? "translate-y-0 scale-100 opacity-100" : hiddenTransform
       } ${className}`}

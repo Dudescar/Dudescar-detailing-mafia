@@ -438,7 +438,7 @@ export function HeroSection({
               previewIsVideo ? "cursor-pointer" : ""
             } ${
               previewMode === "mobile"
-                ? "justify-end bg-gradient-to-t from-black/85 via-black/30 to-black/50 p-5"
+                ? "justify-start bg-gradient-to-b from-black/85 via-black/45 to-black/20 p-5"
                 : "justify-start bg-gradient-to-r from-black/80 via-black/35 to-transparent p-7 pt-8"
             }`}
           >
