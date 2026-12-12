@@ -37,18 +37,45 @@ export function TestimonialsSection({
       return;
     }
 
+    let revealed = false;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    const trigger = () => {
+      if (revealed) return;
+      revealed = true;
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setCardsRevealed(true));
+      });
+    };
+
+    const checkRect = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+        trigger();
+      }
+    };
+
+    checkRect();
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setCardsRevealed(true);
+          trigger();
           observer.disconnect();
         }
       },
-      { threshold: 0.02, rootMargin: "0px 0px -20px 0px" }
+      { threshold: 0.01, rootMargin: "40px 0px -10px 0px" }
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", checkRect, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer.disconnect();
+      window.removeEventListener("scroll", checkRect);
+    };
   }, []);
 
   if (testimonials.length === 0) return null;
@@ -112,7 +139,7 @@ export function TestimonialsSection({
         ref={listRef}
         className={
           swipeOnMobile
-            ? "service-rail flex snap-x snap-mandatory gap-3 overflow-x-auto pt-1 pb-2 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3"
+            ? "service-rail mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-1 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3"
             : "grid gap-3 md:grid-cols-2 lg:grid-cols-3"
         }
       >
@@ -130,7 +157,7 @@ export function TestimonialsSection({
                 : "translate-y-7 scale-[0.94] opacity-0"
             } ${
               swipeOnMobile
-                ? "w-[min(84%,19.5rem)] shrink-0 snap-start md:w-auto"
+                ? "w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center md:w-auto md:snap-align-none"
                 : ""
             }`}
           >
@@ -173,7 +200,7 @@ export function TestimonialsSection({
                     {item.customer_name}
                   </p>
                   {item.vehicle_info && (
-                    <p className="truncate text-xs text-stone-400">
+                    <p className="line-clamp-2 text-xs leading-4 text-stone-400">
                       {item.vehicle_info}
                     </p>
                   )}
