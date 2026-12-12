@@ -51,7 +51,7 @@ export function TestimonialsSection({
 
     const checkRect = () => {
       const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+      if (rect.top < window.innerHeight * 0.88 && rect.bottom > 0) {
         trigger();
       }
     };
@@ -65,7 +65,7 @@ export function TestimonialsSection({
           observer.disconnect();
         }
       },
-      { threshold: 0.01, rootMargin: "40px 0px -10px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -12% 0px" }
     );
 
     observer.observe(node);
