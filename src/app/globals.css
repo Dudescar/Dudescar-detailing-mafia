@@ -431,38 +431,11 @@ html:has(.menu-drawer[open]) {
   }
 }
 
+.menu-drawer[open] {
+  animation: menu-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes menu-enter {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .marquee-track {
-    width: 100%;
-    animation: none;
-  }
-
-  .marquee-group {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 1.5rem;
-  }
-
-  .marquee-clone {
-    display: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
 }

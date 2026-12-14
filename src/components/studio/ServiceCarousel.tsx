@@ -41,18 +41,10 @@ export function ServiceCarousel({
   const rail = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [cardsRevealed, setCardsRevealed] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
   const [paused, setPaused] = useState(false);
   const { language } = useServiceLanguage();
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(media.matches);
-    if (media.matches) setCardsRevealed(true);
-
-    const onChange = (event: MediaQueryListEvent) => setReduceMotion(event.matches);
-    media.addEventListener("change", onChange);
-
     const node = rail.current;
     let observer: IntersectionObserver | null = null;
     let raf1 = 0;
@@ -89,14 +81,13 @@ export function ServiceCarousel({
     return () => {
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
-      media.removeEventListener("change", onChange);
       observer?.disconnect();
       window.removeEventListener("scroll", checkRect);
     };
   }, []);
 
   useEffect(() => {
-    if (!visible || paused || reduceMotion || services.length < 2) return;
+    if (!visible || paused || services.length < 2) return;
     const timer = window.setInterval(() => {
       const track = rail.current;
       const hovering =
@@ -106,11 +97,11 @@ export function ServiceCarousel({
       }
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [visible, paused, reduceMotion, services.length]);
+  }, [visible, paused, services.length]);
 
   function navigate(direction: -1 | 1) {
     setPaused(true);
-    if (rail.current) moveServices(rail.current, direction, reduceMotion);
+    if (rail.current) moveServices(rail.current, direction, false);
   }
 
   if (services.length === 0) {
@@ -132,20 +123,18 @@ export function ServiceCarousel({
           {services.length.toString().padStart(2, "0")} services
         </p>
         <div className="flex items-center gap-2">
-          {!reduceMotion && (
-            <button
-              type="button"
-              className={`min-h-11 rounded-lg px-3 text-sm font-medium ${
-                lightSurface
-                  ? "text-neutral-800 hover:bg-[#dedbd5]"
-                  : "text-stone-200 hover:bg-white/10"
-              }`}
-              onClick={() => setPaused((value) => !value)}
-              aria-controls="service-slides"
-            >
-              {paused ? "Play slideshow" : "Pause slideshow"}
-            </button>
-          )}
+          <button
+            type="button"
+            className={`min-h-11 rounded-lg px-3 text-sm font-medium ${
+              lightSurface
+                ? "text-neutral-800 hover:bg-[#dedbd5]"
+                : "text-stone-200 hover:bg-white/10"
+            }`}
+            onClick={() => setPaused((value) => !value)}
+            aria-controls="service-slides"
+          >
+            {paused ? "Play slideshow" : "Pause slideshow"}
+          </button>
           {([-1, 1] as const).map((direction) => (
             <button
               key={direction}
@@ -192,7 +181,7 @@ export function ServiceCarousel({
                   ? `${Math.min(index, 8) * 140}ms`
                   : "0ms",
               }}
-              className={`flex w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transform-none motion-reduce:opacity-100 md:w-[min(84%,19rem)] md:snap-start lg:w-[20rem] ${
+              className={`flex w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:w-[min(84%,19rem)] md:snap-start lg:w-[20rem] ${
                 cardsRevealed
                   ? "translate-y-0 scale-100 opacity-100"
                   : "translate-y-14 scale-[0.92] opacity-0"

@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Arrow } from "@/components/studio/StudioIcons";
 import { BrandLogo } from "@/components/studio/StudioMedia";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
 import type { ServiceItem, SiteSettings } from "@/types/cms";
 
 const FOOTER_NAV = [
@@ -183,12 +183,26 @@ export function SiteFooter({
               )}
             </div>
             <div className="mt-3 flex flex-col items-center gap-1 md:items-start">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-[#ff9297] hover:text-white"
+                >
+                  <span>
+                    {formatPhoneDisplay(settings?.whatsapp_number) || "WhatsApp"}
+                    {settings?.whatsapp_number ? " (WhatsApp)" : ""}
+                  </span>{" "}
+                  <Arrow className="size-3.5 shrink-0" />
+                </a>
+              )}
               {settings?.contact_phone && (
                 <a
                   href={`tel:${settings.contact_phone}`}
                   className="inline-flex min-h-9 items-center gap-2 text-sm text-stone-200 hover:text-[#ff9297]"
                 >
-                  {settings.contact_phone} <Arrow className="size-3.5" />
+                  {settings.contact_phone} <Arrow className="size-3.5 shrink-0" />
                 </a>
               )}
               {settings?.contact_email && (
@@ -196,17 +210,7 @@ export function SiteFooter({
                   href={`mailto:${settings.contact_email}`}
                   className="inline-flex min-h-9 items-center gap-2 text-sm text-stone-200 hover:text-[#ff9297]"
                 >
-                  {settings.contact_email} <Arrow className="size-3.5" />
-                </a>
-              )}
-              {whatsappUrl && (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-9 items-center gap-2 text-sm text-[#ff9297] hover:text-white"
-                >
-                  WhatsApp Studio <Arrow className="size-3.5" />
+                  {settings.contact_email} <Arrow className="size-3.5 shrink-0" />
                 </a>
               )}
               {settings?.google_maps_url && (
@@ -216,7 +220,7 @@ export function SiteFooter({
                   rel="noreferrer"
                   className="inline-flex min-h-9 items-center gap-2 text-xs text-stone-400 hover:text-white"
                 >
-                  Open in Google Maps <Arrow className="size-3" />
+                  Open in Google Maps <Arrow className="size-3 shrink-0" />
                 </a>
               )}
             </div>
