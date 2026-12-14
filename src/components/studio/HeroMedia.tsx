@@ -135,38 +135,18 @@ export function HeroMedia({ hero }: { hero: HeroContent }) {
     );
   }
 
-  // Before client viewport detection, render lightweight poster images so SSR/hydration match cleanly
-  // without downloading both videos simultaneously.
+  // Video mode: never flash a fallback car image before the video mounts;
+  // render a solid black stage until the active viewport video plays cleanly.
   if (isDesktop === undefined) {
-    return (
-      <div className="hero-photo bg-[var(--hero-media-bg,#000000)]">
-        {desktopImg && (
-          <StudioImage
-            src={desktopImg}
-            alt={hero.image_alt || "Studio hero vehicle"}
-            className="hidden size-full object-cover min-[900px]:block"
-            eager
-          />
-        )}
-        {mobileImg && (
-          <StudioImage
-            src={mobileImg}
-            alt={hero.image_alt || "Studio hero vehicle"}
-            className="block size-full object-cover min-[900px]:hidden"
-            eager
-          />
-        )}
-      </div>
-    );
+    return <div className="hero-photo bg-[#000000]" aria-hidden="true" />;
   }
 
   if (isDesktop) {
     return (
-      <div className="hero-photo">
+      <div className="hero-photo bg-[#000000]">
         {desktopVid ? (
           <ViewportControlledVideo
             src={desktopVid}
-            poster={desktopImg || undefined}
             label={hero.image_alt || "Desktop hero background video"}
           />
         ) : (
@@ -184,11 +164,10 @@ export function HeroMedia({ hero }: { hero: HeroContent }) {
   }
 
   return (
-    <div className="hero-photo">
+    <div className="hero-photo bg-[#000000]">
       {mobileVid ? (
         <ViewportControlledVideo
           src={mobileVid}
-          poster={mobileImg || undefined}
           label={hero.image_alt || "Mobile hero background video"}
         />
       ) : (

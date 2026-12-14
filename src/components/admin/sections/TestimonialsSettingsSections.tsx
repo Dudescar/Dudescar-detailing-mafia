@@ -324,6 +324,12 @@ export function WebsiteSettingsSection({
                     studio_name: settings.business_name,
                     studio_location: settings.business_address,
                     studio_hours: settings.opening_hours,
+                    contact_hours: [
+                      settings.business_address,
+                      settings.opening_hours,
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
                   },
                 },
                 "save-settings",
@@ -418,17 +424,23 @@ export function WebsiteSettingsSection({
             placeholder="Mon–Sat, 9:00 AM–7:00 PM"
             onChange={(v) => update("opening_hours", v)}
           />
-          <Field
-            label="Business Address"
-            value={settings.business_address}
-            onChange={(v) => update("business_address", v)}
-          />
-          <Field
-            label="Google Maps Location Link"
-            value={settings.google_maps_url}
-            placeholder="https://maps.google.com/..."
-            onChange={(v) => update("google_maps_url", v)}
-          />
+          <div className="sm:col-span-2">
+            <Field
+              label="Business Address (Shown in Visit Studio, Footer, About & Contact)"
+              textarea
+              value={settings.business_address}
+              placeholder="e.g. NH Bypass, Kollam, Kerala 691001"
+              onChange={(v) => update("business_address", v)}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Field
+              label="Google Maps Location Link (Shown on Contact, About & Footer)"
+              value={settings.google_maps_url}
+              placeholder="https://maps.google.com/..."
+              onChange={(v) => update("google_maps_url", v)}
+            />
+          </div>
           <Field
             label="Instagram URL"
             value={settings.instagram_url}

@@ -485,14 +485,21 @@ export default async function HomePage() {
                   >
                     {settings.contact_title || "Ready for a better finish?"}
                   </h2>
-                  {(settings.contact_hours ||
-                    settings.business_address ||
-                    settings.opening_hours) && (
-                    <p className="mt-4 text-sm leading-6 text-white">
-                      {settings.contact_hours ||
-                        `${settings.business_address} · ${settings.opening_hours}`}
-                    </p>
-                  )}
+                  {(() => {
+                    const visitLine =
+                      [
+                        settings.business_address || settings.studio_location,
+                        settings.opening_hours || settings.studio_hours,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || settings.contact_hours;
+                    if (!visitLine) return null;
+                    return (
+                      <p className="mt-4 text-sm leading-6 text-white">
+                        {visitLine}
+                      </p>
+                    );
+                  })()}
                   <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
                     <Link href="/contact" className="studio-button studio-button-light">
                       {settings.contact_cta_text || "Book a consultation"}{" "}

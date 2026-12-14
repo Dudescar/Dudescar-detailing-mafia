@@ -3,6 +3,20 @@ export function normalizeWhatsAppDigits(raw: string | null | undefined): string 
   return raw.replace(/[^0-9]/g, "");
 }
 
+export function formatPhoneDisplay(raw: string | null | undefined): string {
+  const trimmed = raw?.trim() ?? "";
+  if (!trimmed) return "";
+  if (trimmed.includes(" ") || trimmed.startsWith("+")) return trimmed;
+  const digits = normalizeWhatsAppDigits(trimmed);
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return `+${digits}`;
+}
+
 export function buildWhatsAppUrl(
   rawNumber: string | null | undefined,
   message?: string
