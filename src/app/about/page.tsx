@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MapPin, Clock, Phone, MessageCircle, Mail } from "lucide-react";
 import { getPublicSiteData } from "@/lib/cms";
+import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { StatCounter } from "@/components/studio/StatCounter";
 import { Arrow, ProcessIcon } from "@/components/studio/StudioIcons";
@@ -17,6 +19,17 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const site = await getPublicSiteData();
   const { settings, stats, processSteps } = site;
+
+  const businessName =
+    settings?.business_name ||
+    settings?.studio_name ||
+    "Dudes Car Detailing Mafia";
+  const address = settings?.business_address || settings?.studio_location;
+  const hours = settings?.opening_hours || settings?.studio_hours;
+  const whatsappUrl = buildWhatsAppUrl(
+    settings?.whatsapp_number,
+    `Hello ${businessName}, I would like to visit your detailing studio.`
+  );
 
   return (
     <PublicShell site={site}>
@@ -111,6 +124,85 @@ export default async function AboutPage() {
                   </p>
                 </article>
               ))}
+            </div>
+          </div>
+        )}
+
+        {(address || hours || settings?.whatsapp_number || settings?.contact_phone) && (
+          <div className="mt-14 rounded-xl border border-white/10 bg-[#222426] p-6 sm:p-8">
+            <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
+              <div className="space-y-3">
+                <p className="section-index">
+                  <span>03 /</span> Studio Address
+                </p>
+                <h2 className="text-2xl font-medium tracking-[-0.04em] text-white sm:text-3xl">
+                  Visit {businessName}
+                </h2>
+                {address && (
+                  <p className="flex items-start gap-2.5 text-sm leading-6 text-stone-200">
+                    <MapPin className="mt-1 size-4 shrink-0 text-[#ff9297]" />
+                    <span>{address}</span>
+                  </p>
+                )}
+                {hours && (
+                  <p className="flex items-start gap-2.5 text-sm leading-6 text-stone-300">
+                    <Clock className="mt-1 size-4 shrink-0 text-[#ff9297]" />
+                    <span>{hours}</span>
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2.5 rounded-xl bg-[#151618] p-5 text-sm text-stone-200">
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2.5 font-medium text-[#ff9297] hover:text-white"
+                  >
+                    <MessageCircle className="size-4 shrink-0" />
+                    <span>
+                      {formatPhoneDisplay(settings?.whatsapp_number)} (WhatsApp)
+                    </span>
+                  </a>
+                )}
+                {settings?.contact_phone && (
+                  <a
+                    href={`tel:${settings.contact_phone}`}
+                    className="flex items-center gap-2.5 hover:text-white"
+                  >
+                    <Phone className="size-4 shrink-0 text-[#ff9297]" />
+                    <span>{settings.contact_phone}</span>
+                  </a>
+                )}
+                {settings?.contact_email && (
+                  <a
+                    href={`mailto:${settings.contact_email}`}
+                    className="flex items-center gap-2.5 hover:text-white"
+                  >
+                    <Mail className="size-4 shrink-0 text-[#ff9297]" />
+                    <span className="truncate">{settings.contact_email}</span>
+                  </a>
+                )}
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  {settings?.google_maps_url && (
+                    <a
+                      href={settings.google_maps_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 px-3.5 text-xs font-semibold text-white hover:border-[#bc1520] hover:bg-[#bc1520]"
+                    >
+                      Open in Google Maps <Arrow className="size-3.5" />
+                    </a>
+                  )}
+                  <Link
+                    href="/contact"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#bc1520] px-3.5 text-xs font-semibold text-white hover:bg-[#9f1420]"
+                  >
+                    Book a consultation <Arrow className="size-3.5" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         )}

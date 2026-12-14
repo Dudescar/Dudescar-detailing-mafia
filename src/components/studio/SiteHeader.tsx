@@ -67,7 +67,7 @@ export function SiteHeader({
             {/* Radial crimson flood expanding smoothly from the right dot */}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 transform-gpu rounded-full bg-[#bc1520] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:right-3 ${
+              className={`pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 transform-gpu rounded-full bg-[#bc1520] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:right-3 ${
                 language === "ml" ? "scale-[22]" : "scale-0"
               }`}
             />

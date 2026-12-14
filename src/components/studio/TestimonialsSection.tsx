@@ -32,11 +32,6 @@ export function TestimonialsSection({
     const node = listRef.current;
     if (!node) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCardsRevealed(true);
-      return;
-    }
-
     let revealed = false;
     let raf1 = 0;
     let raf2 = 0;
@@ -151,7 +146,7 @@ export function TestimonialsSection({
                 ? `${Math.min(index, 8) * 110}ms`
                 : "0ms",
             }}
-            className={`flex transform-gpu transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:opacity-100 ${
+            className={`flex transform-gpu transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               cardsRevealed
                 ? "translate-y-0 scale-100 opacity-100"
                 : "translate-y-7 scale-[0.94] opacity-0"

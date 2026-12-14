@@ -38,11 +38,6 @@ export function StatCounter({ value }: { value: string }) {
     const parsed = parseStatValue(value);
     if (!node || !parsed) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplay(value);
-      return;
-    }
-
     let rafId = 0;
 
     const startAnimation = () => {
