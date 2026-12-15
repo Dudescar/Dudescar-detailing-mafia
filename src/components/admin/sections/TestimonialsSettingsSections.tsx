@@ -377,36 +377,23 @@ export function WebsiteSettingsSection({
               onChange={(v) => update("footer_description", v)}
             />
           </div>
-          <MediaUploader
-            label="Brand Logo"
-            url={settings.logo_url}
-            publicId={settings.logo_public_id}
-            folder="branding"
-            maxDimension={800}
-            onError={onError}
-            onChange={({ url, publicId }) =>
-              setSettings((prev) => ({
-                ...prev,
-                logo_url: url,
-                logo_public_id: publicId,
-              }))
-            }
-          />
-          <MediaUploader
-            label="Favicon (PNG / SVG / WebP)"
-            url={settings.favicon_url}
-            publicId={settings.favicon_public_id}
-            folder="branding"
-            maxDimension={512}
-            onError={onError}
-            onChange={({ url, publicId }) =>
-              setSettings((prev) => ({
-                ...prev,
-                favicon_url: url,
-                favicon_public_id: publicId,
-              }))
-            }
-          />
+          <div className="sm:col-span-2">
+            <MediaUploader
+              label="Brand Logo"
+              url={settings.logo_url}
+              publicId={settings.logo_public_id}
+              folder="branding"
+              maxDimension={800}
+              onError={onError}
+              onChange={({ url, publicId }) =>
+                setSettings((prev) => ({
+                  ...prev,
+                  logo_url: url,
+                  logo_public_id: publicId,
+                }))
+              }
+            />
+          </div>
         </div>
       </PanelCard>
 
