@@ -63,7 +63,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [ogImage],
     },
     icons: {
-      icon: settings?.favicon_url || "/favicon.png",
+      icon: "/favicon.png",
+      apple: "/favicon.png",
     },
   };
 }
