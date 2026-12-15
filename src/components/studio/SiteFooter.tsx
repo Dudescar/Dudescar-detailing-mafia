@@ -6,6 +6,7 @@ import { Minus, Plus } from "lucide-react";
 import { Arrow } from "@/components/studio/StudioIcons";
 import { BrandLogo } from "@/components/studio/StudioMedia";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
+import { buildTelHref } from "@/lib/business-info";
 import type { ServiceItem, SiteSettings } from "@/types/cms";
 
 const FOOTER_NAV = [
@@ -199,10 +200,11 @@ export function SiteFooter({
               )}
               {settings?.contact_phone && (
                 <a
-                  href={`tel:${settings.contact_phone}`}
+                  href={buildTelHref(settings.contact_phone) ?? `tel:${settings.contact_phone}`}
                   className="inline-flex min-h-9 items-center gap-2 text-sm text-stone-200 hover:text-[#ff9297]"
                 >
-                  {settings.contact_phone} <Arrow className="size-3.5 shrink-0" />
+                  {formatPhoneDisplay(settings.contact_phone) || settings.contact_phone}{" "}
+                  <Arrow className="size-3.5 shrink-0" />
                 </a>
               )}
               {settings?.contact_email && (

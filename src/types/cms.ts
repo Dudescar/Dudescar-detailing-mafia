@@ -19,6 +19,11 @@ export interface SiteSettings {
   contact_phone: string;
   contact_email: string;
   business_address: string;
+  address_area?: string;
+  address_district?: string;
+  address_state?: string;
+  address_country?: string;
+  address_pin?: string;
   google_maps_url: string;
   instagram_url: string;
   facebook_url: string;
@@ -117,6 +122,7 @@ export interface ServiceItem {
   seo_description: string;
   sort_order: number;
   is_active: boolean;
+  updated_at?: string;
   features?: ServiceFeature[];
 }
 

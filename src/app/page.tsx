@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicSiteData } from "@/lib/cms";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getCentralBusinessInfo } from "@/lib/business-info";
+import {
+  buildLocalBusinessSchema,
+  buildWebPageSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo-schema";
+import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { HeroMedia } from "@/components/studio/HeroMedia";
 import { ServiceCarousel } from "@/components/studio/ServiceCarousel";
@@ -13,6 +21,37 @@ import { Arrow, ProcessIcon } from "@/components/studio/StudioIcons";
 import { StudioImage } from "@/components/studio/StudioMedia";
 
 export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, hero } = await getPublicSiteData();
+  const info = getCentralBusinessInfo(settings);
+  const title = `${info.businessName} — Car Detailing Studio in ${info.shortLocation}`;
+  const description =
+    settings?.footer_description ||
+    `Professional car and bike detailing in ${info.fullAddress}. Paint Protection Film (PPF), Ceramic & Graphene Coating, Sunfilm, and Underbody Protection.`;
+  const ogImage =
+    hero?.desktop_image_url || settings?.about_image_url || "/studio-car.png";
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: "/",
+      title,
+      description,
+      images: [{ url: ogImage, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 function SectionIndex({ number, children }: { number: string; children: string }) {
   return (
@@ -113,6 +152,18 @@ export default async function HomePage() {
       site={site}
       flushFooter={Boolean(settings) || testimonials.length > 0}
     >
+      <JsonLd
+        data={[
+          buildLocalBusinessSchema(site),
+          buildWebSiteSchema(site),
+          buildWebPageSchema({
+            path: "/",
+            title: `${businessName} — Car Detailing Studio in Rajakkad, Idukki, Kerala`,
+            description:
+              "Professional car and bike detailing in Rajakkad (NR City), Idukki, Kerala.",
+          }),
+        ]}
+      />
       {hero && (
         <section
           id="home"

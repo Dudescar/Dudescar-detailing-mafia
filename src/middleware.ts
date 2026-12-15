@@ -54,7 +54,10 @@ export async function middleware(request: NextRequest) {
 
   if (!authorized) {
     if (isApiAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: { "X-Robots-Tag": "noindex, nofollow" } }
+      );
     }
     if (!isLoginPage) {
       const loginUrl = request.nextUrl.clone();
@@ -62,17 +65,23 @@ export async function middleware(request: NextRequest) {
       if (user && !isAuthorizedAdminEmail(user.email)) {
         loginUrl.searchParams.set("error", "unauthorized");
       }
-      return NextResponse.redirect(loginUrl);
+      const redirectRes = NextResponse.redirect(loginUrl);
+      redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return redirectRes;
     }
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
 
   if (isLoginPage && authorized) {
     const adminUrl = request.nextUrl.clone();
     adminUrl.pathname = "/admin";
-    return NextResponse.redirect(adminUrl);
+    const redirectRes = NextResponse.redirect(adminUrl);
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return redirectRes;
   }
 
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 

@@ -16,6 +16,7 @@ export function TestimonialsSection({
   showViewAll = true,
   swipeOnMobile = true,
   lightSurface = false,
+  asH1 = false,
 }: {
   indexLabel: string;
   title: string;
@@ -24,6 +25,7 @@ export function TestimonialsSection({
   showViewAll?: boolean;
   swipeOnMobile?: boolean;
   lightSurface?: boolean;
+  asH1?: boolean;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [cardsRevealed, setCardsRevealed] = useState(false);
@@ -90,9 +92,15 @@ export function TestimonialsSection({
               <span>{prefix}</span>
               {rest}
             </p>
-            <h2 id="testimonials-title" className="display-title mt-3">
-              {title}
-            </h2>
+            {asH1 ? (
+              <h1 id="testimonials-title" className="display-title mt-3">
+                {title}
+              </h1>
+            ) : (
+              <h2 id="testimonials-title" className="display-title mt-3">
+                {title}
+              </h2>
+            )}
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
             {description && (
