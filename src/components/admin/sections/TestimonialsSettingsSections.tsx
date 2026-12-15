@@ -322,10 +322,25 @@ export function WebsiteSettingsSection({
                   data: {
                     ...settings,
                     studio_name: settings.business_name,
-                    studio_location: settings.business_address,
+                    studio_location:
+                      settings.business_address ||
+                      [
+                        settings.address_area,
+                        settings.address_district,
+                        settings.address_state,
+                      ]
+                        .filter(Boolean)
+                        .join(", "),
                     studio_hours: settings.opening_hours,
                     contact_hours: [
-                      settings.business_address,
+                      settings.business_address ||
+                        [
+                          settings.address_area,
+                          settings.address_district,
+                          settings.address_state,
+                        ]
+                          .filter(Boolean)
+                          .join(", "),
                       settings.opening_hours,
                     ]
                       .filter(Boolean)
@@ -429,10 +444,40 @@ export function WebsiteSettingsSection({
               label="Business Address (Shown in Visit Studio, Footer, About & Contact)"
               textarea
               value={settings.business_address}
-              placeholder="e.g. NH Bypass, Kollam, Kerala 691001"
+              placeholder="e.g. Rajakkad (NR City), Idukki, Kerala"
               onChange={(v) => update("business_address", v)}
             />
           </div>
+          <Field
+            label="Area / Town"
+            value={settings.address_area ?? ""}
+            placeholder="Rajakkad (NR City)"
+            onChange={(v) => update("address_area", v)}
+          />
+          <Field
+            label="District"
+            value={settings.address_district ?? ""}
+            placeholder="Idukki"
+            onChange={(v) => update("address_district", v)}
+          />
+          <Field
+            label="State"
+            value={settings.address_state ?? ""}
+            placeholder="Kerala"
+            onChange={(v) => update("address_state", v)}
+          />
+          <Field
+            label="Country"
+            value={settings.address_country ?? ""}
+            placeholder="India"
+            onChange={(v) => update("address_country", v)}
+          />
+          <Field
+            label="PIN Code (Optional)"
+            value={settings.address_pin ?? ""}
+            placeholder="e.g. 685566"
+            onChange={(v) => update("address_pin", v)}
+          />
           <div className="sm:col-span-2">
             <Field
               label="Google Maps Location Link (Shown on Contact, About & Footer)"

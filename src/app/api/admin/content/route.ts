@@ -24,9 +24,11 @@ function refreshPublicCache() {
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/services");
+  revalidatePath("/services/[slug]", "page");
   revalidatePath("/gallery");
   revalidatePath("/testimonials");
   revalidatePath("/contact");
+  revalidatePath("/sitemap.xml");
 }
 
 function sanitizePayload(
@@ -210,11 +212,31 @@ export async function PUT(request: NextRequest) {
   const cleanData = sanitizePayload(body.table, body.data);
 
   if (SINGLETON_TABLES.has(body.table)) {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from(body.table)
       .upsert({ id: 1, ...cleanData }, { onConflict: "id" })
       .select()
       .single();
+
+    if (
+      error &&
+      body.table === "site_settings" &&
+      /address_(area|district|state|country|pin)/i.test(error.message)
+    ) {
+      const fallbackData = { ...cleanData };
+      delete fallbackData.address_area;
+      delete fallbackData.address_district;
+      delete fallbackData.address_state;
+      delete fallbackData.address_country;
+      delete fallbackData.address_pin;
+      const retry = await supabase
+        .from(body.table)
+        .upsert({ id: 1, ...fallbackData }, { onConflict: "id" })
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
