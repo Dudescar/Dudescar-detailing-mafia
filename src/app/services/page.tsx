@@ -1,15 +1,50 @@
 import type { Metadata } from "next";
 import { getPublicSiteData } from "@/lib/cms";
+import { getCentralBusinessInfo } from "@/lib/business-info";
+import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
+import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { ServicesGridCards } from "@/components/studio/ServicesGridCards";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Detailing Services",
-  description:
-    "Explore our complete range of automotive protection, coatings, films, and detailing treatments.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, hero } = await getPublicSiteData();
+  const info = getCentralBusinessInfo(settings);
+  const title = `Car & Bike Detailing Services in ${info.shortLocation}`;
+  const description =
+    settings?.services_description ||
+    `Explore Paint Protection Film (PPF), Ceramic Coating, Graphene Coating, Sunfilm Tinting, and Underbody Protection at ${info.businessName}, ${info.fullAddress}.`;
+  const ogImage =
+    hero?.desktop_image_url || settings?.about_image_url || "/studio-car.png";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/services",
+      languages: {
+        "en-IN": "/services",
+        "ml-IN": "/ml/services",
+        "x-default": "/services",
+      },
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: "/services",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [{ url: ogImage, alt: `${info.businessName} Services` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function ServicesPage() {
   const site = await getPublicSiteData();
@@ -17,6 +52,20 @@ export default async function ServicesPage() {
 
   return (
     <PublicShell site={site}>
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            path: "/services",
+            title: "Car & Bike Detailing Services | Dudes Car Detailing Mafia",
+            description:
+              "Explore Paint Protection Film (PPF), Ceramic Coating, Graphene Coating, and Underbody Protection in Rajakkad, Idukki, Kerala.",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+          ]),
+        ]}
+      />
       <section className="studio-shell pt-8 pb-8 md:pt-12">
         <div className="section-heading">
           <div>

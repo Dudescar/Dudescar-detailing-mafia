@@ -321,10 +321,17 @@ const ServiceLanguageContext = createContext<{
   setLanguage: () => {},
 });
 
-export function ServiceLanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<ServiceLanguage>("en");
+export function ServiceLanguageProvider({
+  children,
+  initialLanguage = "en",
+}: {
+  children: ReactNode;
+  initialLanguage?: ServiceLanguage;
+}) {
+  const [language, setLanguageState] = useState<ServiceLanguage>(initialLanguage);
 
   useEffect(() => {
+    if (initialLanguage === "ml") return;
     try {
       const saved = window.sessionStorage.getItem(STORAGE_KEY);
       if (saved === "ml" || saved === "en") {
@@ -333,7 +340,7 @@ export function ServiceLanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
-  }, []);
+  }, [initialLanguage]);
 
   function setLanguage(next: ServiceLanguage) {
     setLanguageState(next);

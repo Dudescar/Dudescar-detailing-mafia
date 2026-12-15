@@ -2,16 +2,46 @@ import type { Metadata } from "next";
 import { MapPin, Phone, Mail, Clock, MessageCircle, ExternalLink } from "lucide-react";
 import { getPublicSiteData } from "@/lib/cms";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
+import { buildTelHref, getCentralBusinessInfo } from "@/lib/business-info";
+import {
+  buildBreadcrumbSchema,
+  buildLocalBusinessSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { EnquiryForm } from "@/components/studio/EnquiryForm";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Book a Detailing Consultation",
-  description:
-    "Select your vehicle and detailing services, submit a booking enquiry, and connect directly on WhatsApp.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, hero } = await getPublicSiteData();
+  const info = getCentralBusinessInfo(settings);
+  const title = "Book a Detailing Consultation";
+  const description = `Book car or bike detailing at ${info.businessName}, ${info.fullAddress}. Select PPF, ceramic coating, or graphene coating and connect directly on WhatsApp.`;
+  const ogImage =
+    settings?.contact_image_url || hero?.desktop_image_url || "/studio-car.png";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/contact" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: "/contact",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [{ url: ogImage, alt: `Book a consultation at ${info.businessName}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 function buildGoogleMapsEmbedUrl(
   mapsUrl?: string | null,
@@ -50,12 +80,10 @@ export default async function ContactPage({
   const params = await searchParams;
   const { settings, services } = site;
 
-  const businessName =
-    settings?.business_name ||
-    settings?.studio_name ||
-    "Dudes Car Detailing Mafia";
-  const address = settings?.business_address || settings?.studio_location;
-  const hours = settings?.opening_hours || settings?.studio_hours;
+  const info = getCentralBusinessInfo(settings);
+  const businessName = info.businessName;
+  const address = info.fullAddress;
+  const hours = info.openingHours;
   const whatsappUrl = buildWhatsAppUrl(
     settings?.whatsapp_number,
     `Hello ${businessName}, I would like to book a detailing consultation.`
@@ -73,6 +101,21 @@ export default async function ContactPage({
 
   return (
     <PublicShell site={site}>
+      <JsonLd
+        data={[
+          buildLocalBusinessSchema(site),
+          buildWebPageSchema({
+            path: "/contact",
+            title: `Book a Detailing Consultation | ${businessName}`,
+            description:
+              "Book car or bike detailing in Rajakkad (NR City), Idukki, Kerala.",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Contact", path: "/contact" },
+          ]),
+        ]}
+      />
       <section className="studio-shell pt-8 pb-8 md:pt-12">
         <p className="section-index">
           <span>01 /</span> Book &amp; Contact
@@ -123,10 +166,10 @@ export default async function ContactPage({
                   <div className="flex items-start gap-3">
                     <Phone className="mt-0.5 size-4 shrink-0 text-[#ff9297]" />
                     <a
-                      href={`tel:${settings.contact_phone}`}
+                      href={buildTelHref(settings.contact_phone) ?? `tel:${settings.contact_phone}`}
                       className="hover:text-white"
                     >
-                      {settings.contact_phone}
+                      {formatPhoneDisplay(settings.contact_phone) || settings.contact_phone}
                     </a>
                   </div>
                 )}

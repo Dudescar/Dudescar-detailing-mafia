@@ -3,6 +3,13 @@ import Link from "next/link";
 import { MapPin, Clock, Phone, MessageCircle, Mail } from "lucide-react";
 import { getPublicSiteData } from "@/lib/cms";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
+import { buildTelHref, getCentralBusinessInfo } from "@/lib/business-info";
+import {
+  buildBreadcrumbSchema,
+  buildLocalBusinessSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { StatCounter } from "@/components/studio/StatCounter";
 import { Arrow, ProcessIcon } from "@/components/studio/StudioIcons";
@@ -10,22 +17,43 @@ import { StudioImage } from "@/components/studio/StudioMedia";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "About the Studio",
-  description:
-    "Learn about our certified detailing technicians, process, and studio craftsmanship.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, hero } = await getPublicSiteData();
+  const info = getCentralBusinessInfo(settings);
+  const title = "About the Studio";
+  const description = `Learn about ${info.businessName} in ${info.fullAddress} — our detailing process, paint protection expertise, and studio standards.`;
+  const ogImage =
+    settings?.about_image_url || hero?.desktop_image_url || "/detailing-process.png";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/about" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: "/about",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [{ url: ogImage, alt: `${info.businessName} studio` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${info.businessName}`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function AboutPage() {
   const site = await getPublicSiteData();
   const { settings, stats, processSteps } = site;
 
-  const businessName =
-    settings?.business_name ||
-    settings?.studio_name ||
-    "Dudes Car Detailing Mafia";
-  const address = settings?.business_address || settings?.studio_location;
-  const hours = settings?.opening_hours || settings?.studio_hours;
+  const info = getCentralBusinessInfo(settings);
+  const businessName = info.businessName;
+  const address = info.fullAddress;
+  const hours = info.openingHours;
   const whatsappUrl = buildWhatsAppUrl(
     settings?.whatsapp_number,
     `Hello ${businessName}, I would like to visit your detailing studio.`
@@ -33,6 +61,21 @@ export default async function AboutPage() {
 
   return (
     <PublicShell site={site}>
+      <JsonLd
+        data={[
+          buildLocalBusinessSchema(site),
+          buildWebPageSchema({
+            path: "/about",
+            title: `About the Studio | ${businessName}`,
+            description:
+              "Learn about Dudes Car Detailing Mafia in Rajakkad (NR City), Idukki, Kerala.",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About", path: "/about" },
+          ]),
+        ]}
+      />
       <section className="studio-shell pt-8 pb-6 md:pt-12">
         <p className="section-index">
           <span>01 /</span> {settings?.about_index || "About the Studio"}
@@ -168,11 +211,11 @@ export default async function AboutPage() {
                 )}
                 {settings?.contact_phone && (
                   <a
-                    href={`tel:${settings.contact_phone}`}
+                    href={buildTelHref(settings.contact_phone) ?? `tel:${settings.contact_phone}`}
                     className="flex items-center gap-2.5 hover:text-white"
                   >
                     <Phone className="size-4 shrink-0 text-[#ff9297]" />
-                    <span>{settings.contact_phone}</span>
+                    <span>{formatPhoneDisplay(settings.contact_phone) || settings.contact_phone}</span>
                   </a>
                 )}
                 {settings?.contact_email && (
