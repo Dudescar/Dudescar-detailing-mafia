@@ -197,7 +197,7 @@ export function SiteFooter({
               onToggle={() => toggle("follow")}
             >
               {socials.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3.5">
                   {socials.map((social) => (
                     <a
                       key={social.label}
@@ -206,7 +206,7 @@ export function SiteFooter({
                       rel="noreferrer"
                       aria-label={social.label}
                       title={social.label}
-                      className="grid size-10 place-items-center rounded-lg border border-white/15 bg-white/[0.04] text-white transition-colors hover:border-[#bc1520] hover:bg-[#bc1520] hover:text-white"
+                      className="inline-flex size-8 items-center justify-center text-white/85 transition-colors hover:text-[#ff9297]"
                     >
                       {social.icon}
                     </a>

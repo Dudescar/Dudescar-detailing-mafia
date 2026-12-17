@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Mail, Clock, MessageCircle, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { getPublicSiteData } from "@/lib/cms";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
 import { buildTelHref, getCentralBusinessInfo } from "@/lib/business-info";
@@ -194,33 +194,6 @@ export default async function ContactPage({
               </div>
             </div>
 
-            {mapsEmbedUrl && (
-              <div className="space-y-2.5 pt-1">
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#151618]">
-                  <iframe
-                    src={mapsEmbedUrl}
-                    title={`${businessName} Google Maps location`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="size-full border-0"
-                    allowFullScreen
-                  />
-                </div>
-                {mapsLink && (
-                  <a
-                    href={mapsLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#151618] px-4 text-xs font-semibold text-white transition-colors hover:border-[#bc1520] hover:bg-[#bc1520] sm:text-sm"
-                  >
-                    <MapPin className="size-4 text-[#ff9297]" />
-                    Open Location in Google Maps
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                )}
-              </div>
-            )}
-
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
@@ -242,6 +215,21 @@ export default async function ContactPage({
             />
           </ScrollReveal>
         </div>
+
+        {mapsEmbedUrl && (
+          <ScrollReveal variant="card" delay={0.12}>
+            <div className="mt-8 h-[300px] w-full overflow-hidden rounded-2xl bg-[#151618] sm:h-[380px] lg:h-[420px]">
+              <iframe
+                src={mapsEmbedUrl}
+                title={`${businessName} Google Maps location`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="size-full border-0"
+                allowFullScreen
+              />
+            </div>
+          </ScrollReveal>
+        )}
       </section>
     </PublicShell>
   );
