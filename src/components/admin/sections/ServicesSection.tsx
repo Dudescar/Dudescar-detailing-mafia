@@ -300,6 +300,23 @@ export function ServicesSection({
  setSettings((prev) => ({ ...prev, services_description: v }))
  }
  />
+ <div className="sm:col-span-3">
+ <MediaUploader
+ label="Services Page Top Banner Image"
+ url={settings.services_banner_url || ""}
+ publicId={settings.services_banner_public_id || ""}
+ folder="banners"
+ maxDimension={1920}
+ onError={onError}
+ onChange={({ url, publicId }) =>
+ setSettings((prev) => ({
+ ...prev,
+ services_banner_url: url,
+ services_banner_public_id: publicId,
+ }))
+ }
+ />
+ </div>
  </div>
  </PanelCard>
 

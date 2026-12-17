@@ -17,21 +17,11 @@ import type {
  SiteSettings,
 } from "@/types/cms";
 
-function slugify(input: string): string {
- return input
- .toLowerCase()
- .trim()
- .replace(/[^a-z0-9]+/g, "-")
- .replace(/^-+|-+$/g, "");
-}
-
 export function GallerySection({
  settings,
  setSettings,
  gallery,
  setGallery,
- categories,
- setCategories,
  services,
  apiRequest,
  requestConfirm,
@@ -50,55 +40,11 @@ export function GallerySection({
  busyKey: string | null;
  onError: (msg: string) => void;
 }) {
- const [newCategoryName, setNewCategoryName] = useState("");
  const [editing, setEditing] = useState<GalleryItem | null>(null);
  const [isNew, setIsNew] = useState(false);
 
  const featuredCount = gallery.filter((g) => g.show_on_home).length;
  const existingVideo = gallery.find((g) => g.media_type === "video");
-
- async function addCategory() {
- if (!newCategoryName.trim()) return;
- const nextOrder =
- categories.reduce((max, c) => Math.max(max, c.sort_order), 0) + 1;
- const { ok, data } = await apiRequest<GalleryCategory>(
- "POST",
- {
- table: "gallery_categories",
- data: {
- name: newCategoryName.trim(),
- slug: slugify(newCategoryName),
- sort_order: nextOrder,
- is_active: true,
- },
- },
- "add-cat",
- `Category "${newCategoryName.trim()}" added.`
- );
- if (ok && data) {
- setCategories((prev) => [...prev, data]);
- setNewCategoryName("");
- }
- }
-
- function deleteCategory(cat: GalleryCategory) {
- requestConfirm({
- title: `Delete category "${cat.name}"?`,
- message:
- "Items in this category will remain in the gallery as uncategorized.",
- onConfirm: async () => {
- const { ok } = await apiRequest(
- "DELETE",
- { table: "gallery_categories", id: cat.id },
- `del-cat-${cat.id}`,
- `Deleted category "${cat.name}".`
- );
- if (ok) {
- setCategories((prev) => prev.filter((c) => c.id !== cat.id));
- }
- },
- });
- }
 
  function openNew() {
  const nextOrder =
@@ -240,8 +186,8 @@ export function GallerySection({
  return (
  <div className="space-y-6">
  <PanelCard
- title="Gallery Header & Categories"
- subtitle="Manage section copy and filter categories for /gallery."
+ title="Gallery Header"
+ subtitle="Manage section copy and banner media for /gallery."
  action={
  <button
  type="button"
@@ -275,45 +221,22 @@ export function GallerySection({
  setSettings((prev) => ({ ...prev, gallery_title: v }))
  }
  />
- </div>
-
- <div className="mt-5 pt-5">
- <p className="text-xs font-semibold uppercase tracking-wider text-stone-300">
- Gallery Categories
- </p>
- <div className="mt-3 flex flex-wrap gap-2">
- {categories.map((cat) => (
- <span
- key={cat.id}
- className="inline-flex items-center gap-2 rounded-lg bg-[#151618] px-3 py-1.5 text-xs text-stone-200"
- >
- {cat.name}
- <button
- type="button"
- onClick={() => deleteCategory(cat)}
- className="text-stone-400 hover:text-red-300"
- >
- <X className="size-3.5" />
- </button>
- </span>
- ))}
- </div>
- <div className="mt-3 flex max-w-md gap-2">
- <input
- type="text"
- value={newCategoryName}
- onChange={(e) => setNewCategoryName(e.target.value)}
- placeholder="New category name (e.g. Ceramic Coating)"
- className="flex-1 rounded-lg bg-[#151618] px-3 py-2 text-xs text-white"
+ <div className="sm:col-span-2">
+ <MediaUploader
+ label="Gallery Page Top Banner Image"
+ url={settings.gallery_banner_url || ""}
+ publicId={settings.gallery_banner_public_id || ""}
+ folder="banners"
+ maxDimension={1920}
+ onError={onError}
+ onChange={({ url, publicId }) =>
+ setSettings((prev) => ({
+ ...prev,
+ gallery_banner_url: url,
+ gallery_banner_public_id: publicId,
+ }))
+ }
  />
- <button
- type="button"
- disabled={busyKey === "add-cat"}
- onClick={addCategory}
- className="inline-flex items-center gap-1 rounded-lg bg-[#2a2b2e] px-3.5 text-xs font-semibold text-white hover:bg-[#bc1520]"
- >
- <Plus className="size-3.5" /> Add
- </button>
  </div>
  </div>
  </PanelCard>
@@ -500,30 +423,6 @@ export function GallerySection({
  <option value="video" disabled={!canUploadVideo}>
  {canUploadVideo ? "Video (Max 1)" : "Video (1/1 limit reached)"}
  </option>
- </select>
- </label>
-
- <label className="block">
- <span className="block text-xs font-semibold uppercase tracking-wider text-stone-300">
- Category
- </span>
- <select
- value={editing.category_id ?? ""}
- onChange={(e) =>
- setEditing((prev) =>
- prev
- ? { ...prev, category_id: e.target.value || null }
- : null
- )
- }
- className={adminInputClass}
- >
- <option value="">Uncategorized</option>
- {categories.map((cat) => (
- <option key={cat.id} value={cat.id}>
- {cat.name}
- </option>
- ))}
  </select>
  </label>
 

@@ -73,7 +73,7 @@ export function TestimonialsSection({
 
       track.scrollTo({
         left: atEnd ? 0 : Math.min(end, nextIndex * step),
-        behavior: atEnd ? "instant" : "smooth",
+        behavior: "smooth",
       });
     }, 3500);
 
@@ -90,7 +90,7 @@ export function TestimonialsSection({
 
   const content = (
     <>
-      <div className="section-heading">
+      <div className="mb-6 text-center sm:mb-8">
         <ScrollReveal direction="left">
           <div>
             <p className={`section-index ${lightSurface ? "light-index" : ""}`}>
@@ -108,31 +108,33 @@ export function TestimonialsSection({
             )}
           </div>
         </ScrollReveal>
-        <ScrollReveal delay={0.1}>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            {description && (
-              <p
-                className={`max-w-[36ch] text-sm leading-6 sm:text-right ${
-                  lightSurface ? "text-neutral-700" : "text-stone-300"
-                }`}
-              >
-                {description}
-              </p>
-            )}
-            {showViewAll && (
-              <Link
-                href="/testimonials"
-                className={`hidden min-h-10 items-center gap-1.5 text-sm font-semibold md:inline-flex ${
-                  lightSurface
-                    ? "text-[#a81525] hover:text-[#222326]"
-                    : "text-[#ff9297] hover:text-white"
-                }`}
-              >
-                All customer feedback <Arrow className="size-4" />
-              </Link>
-            )}
-          </div>
-        </ScrollReveal>
+        {(description || showViewAll) && (
+          <ScrollReveal delay={0.1}>
+            <div className="mt-3 flex flex-col items-center gap-2">
+              {description && (
+                <p
+                  className={`max-w-[42ch] text-sm leading-6 ${
+                    lightSurface ? "text-neutral-700" : "text-stone-300"
+                  }`}
+                >
+                  {description}
+                </p>
+              )}
+              {showViewAll && (
+                <Link
+                  href="/testimonials"
+                  className={`hidden min-h-10 items-center gap-1.5 text-sm font-semibold md:inline-flex ${
+                    lightSurface
+                      ? "text-[#a81525] hover:text-[#222326]"
+                      : "text-[#ff9297] hover:text-white"
+                  }`}
+                >
+                  All customer feedback <Arrow className="size-4" />
+                </Link>
+              )}
+            </div>
+          </ScrollReveal>
+        )}
       </div>
 
       {swipeOnMobile && testimonials.length > 1 && (
@@ -230,7 +232,7 @@ export function TestimonialsSection({
     return (
       <section
         id="testimonials"
-        className="w-full overflow-x-clip border-t border-black/10 bg-[#eeece8] py-8 text-[#222326] sm:py-12"
+        className="w-full overflow-x-clip bg-[#eeece8] py-8 text-[#222326] sm:py-12"
         aria-labelledby="testimonials-title"
       >
         <div className="studio-shell">{content}</div>

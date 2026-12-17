@@ -34,9 +34,9 @@ export function ServicesGridCards({ services }: { services: ServiceItem[] }) {
           >
             <Link
               href={`/services/${service.slug}`}
-              className="group flex h-full w-full flex-col overflow-hidden rounded-xl bg-[#222326] text-white transition-colors duration-200 hover:bg-[#bc1520]"
+              className="service-card-sweep group flex h-full w-full flex-col overflow-hidden rounded-xl bg-[#222326] text-white"
             >
-            <div className="relative aspect-[1.25] overflow-hidden bg-[#29292c]">
+            <div className="relative z-10 aspect-[1.25] overflow-hidden bg-[#29292c]">
               <StudioImage
                 src={service.image_url}
                 alt={service.title}
@@ -49,7 +49,7 @@ export function ServicesGridCards({ services }: { services: ServiceItem[] }) {
               )}
             </div>
 
-            <div className="flex grow flex-col p-5" lang={language}>
+            <div className="relative z-10 flex grow flex-col p-5" lang={language}>
               {copy.tag && (
                 <span className="text-xs font-semibold tracking-wide text-[#ff9297] group-hover:text-white/95">
                   {copy.tag}

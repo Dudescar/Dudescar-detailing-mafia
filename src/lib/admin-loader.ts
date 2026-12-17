@@ -13,6 +13,7 @@ import type {
   SiteSettings,
   StudioStat,
   TestimonialItem,
+  WhyChooseUsItem,
 } from "@/types/cms";
 
 const EMPTY_SETTINGS: SiteSettings = {
@@ -53,6 +54,11 @@ const EMPTY_SETTINGS: SiteSettings = {
   brands_description: "",
   gallery_index: "",
   gallery_title: "",
+  why_choose_index: "",
+  why_choose_title: "",
+  why_choose_image_url: "",
+  why_choose_image_public_id: "",
+  why_choose_image_alt: "",
   testimonials_index: "",
   testimonials_title: "",
   testimonials_description: "",
@@ -62,6 +68,14 @@ const EMPTY_SETTINGS: SiteSettings = {
   contact_cta_text: "",
   contact_image_url: "",
   contact_image_public_id: "",
+  about_banner_url: "",
+  about_banner_public_id: "",
+  services_banner_url: "",
+  services_banner_public_id: "",
+  gallery_banner_url: "",
+  gallery_banner_public_id: "",
+  contact_banner_url: "",
+  contact_banner_public_id: "",
 };
 
 const EMPTY_HERO: HeroContent = {
@@ -110,6 +124,7 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     testimonialsRes,
     enquiriesRes,
     keepaliveRes,
+    whyChooseRes,
   ] = await Promise.all([
     supabase
       .from("site_settings")
@@ -171,11 +186,19 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
       .select("last_ping_at, ping_count")
       .eq("id", 1)
       .maybeSingle<{ last_ping_at: string; ping_count: number }>(),
+    supabase
+      .from("why_choose_us_items")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .returns<WhyChooseUsItem[]>(),
   ]);
 
   return {
     userEmail: user.email ?? "admin",
-    settings: settingsRes.data ?? EMPTY_SETTINGS,
+    settings: {
+      ...EMPTY_SETTINGS,
+      ...(settingsRes.data ?? {}),
+    },
     hero: heroRes.data ?? EMPTY_HERO,
     stats: statsRes.data ?? [],
     services: servicesRes.data ?? [],
@@ -190,5 +213,6 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     testimonials: testimonialsRes.data ?? [],
     enquiries: enquiriesRes.data ?? [],
     keepalive: keepaliveRes.data ?? null,
+    whyChooseUs: whyChooseRes.error ? [] : (whyChooseRes.data ?? []),
   };
 }

@@ -518,6 +518,23 @@ export function WebsiteSettingsSection({
  }
  />
  </div>
+ <div className="sm:col-span-2">
+ <MediaUploader
+ label="Contact Page Top Banner Image"
+ url={settings.contact_banner_url || ""}
+ publicId={settings.contact_banner_public_id || ""}
+ folder="banners"
+ maxDimension={1920}
+ onError={onError}
+ onChange={({ url, publicId }) =>
+ setSettings((prev) => ({
+ ...prev,
+ contact_banner_url: url,
+ contact_banner_public_id: publicId,
+ }))
+ }
+ />
+ </div>
  </div>
  </PanelCard>
  </div>
