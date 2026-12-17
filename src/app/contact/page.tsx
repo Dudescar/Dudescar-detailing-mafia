@@ -9,6 +9,7 @@ import {
   buildWebPageSchema,
 } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
+import { PageHeroBanner } from "@/components/studio/PageHeroBanner";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { EnquiryForm } from "@/components/studio/EnquiryForm";
@@ -101,7 +102,7 @@ export default async function ContactPage({
       : null);
 
   return (
-    <PublicShell site={site}>
+    <PublicShell site={site} flushFooter>
       <JsonLd
         data={[
           buildLocalBusinessSchema(site),
@@ -117,119 +118,155 @@ export default async function ContactPage({
           ]),
         ]}
       />
-      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
-        <ScrollReveal direction="left" delay={0}>
-          <p className="section-index">Book &amp; Contact</p>
-        </ScrollReveal>
-        <ScrollReveal direction="left" delay={0.08}>
-          <h1 className="hero-title mt-3">
-            Reserve your studio bay.
-          </h1>
-        </ScrollReveal>
-        <ScrollReveal delay={0.16}>
-          <p className="mt-4 max-w-[54ch] text-base leading-6 text-stone-300">
-            Tell us about your car and the protection or detailing treatments you are
-            interested in. Once submitted, your enquiry is saved and ready to share
-            directly via WhatsApp.
-          </p>
-        </ScrollReveal>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:items-start">
-          <ScrollReveal variant="card" delay={0.1} className="order-2 lg:order-1">
-            <aside className="space-y-5 rounded-2xl bg-[#1e1f21] p-5 sm:p-6">
-            <div>
-              <h2 className="text-lg font-medium text-white">{businessName}</h2>
-              <div className="mt-4 space-y-3.5 text-sm text-stone-300">
-                {address && (
-                  <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-[#ff9297]" />
-                    <p className="leading-6">{address}</p>
-                  </div>
+      <PageHeroBanner imageUrl={settings?.contact_banner_url} title="Contact Us" />
+      <section className="w-full overflow-x-clip bg-[#000000] py-10 sm:py-14">
+        <div className="studio-shell">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            <div className="space-y-6 lg:sticky lg:top-8 lg:col-span-5">
+              <ScrollReveal direction="left" delay={0}>
+                <p className="section-index">Book &amp; Contact</p>
+                {settings?.contact_banner_url?.trim() ? (
+                  <h2 className="hero-title mt-3 text-white">
+                    Reserve your studio bay.
+                  </h2>
+                ) : (
+                  <h1 className="hero-title mt-3 text-white">
+                    Reserve your studio bay.
+                  </h1>
                 )}
+              </ScrollReveal>
 
-                {hours && (
-                  <div className="flex items-start gap-3">
-                    <Clock className="mt-0.5 size-4 shrink-0 text-[#ff9297]" />
-                    <p>{hours}</p>
+              <ScrollReveal delay={0.1}>
+                <p className="max-w-[46ch] text-sm leading-6 text-stone-300 sm:text-base">
+                  Tell us about your car and the protection or detailing treatments you are
+                  interested in. Once submitted, your enquiry is saved and ready to share
+                  directly via WhatsApp.
+                </p>
+              </ScrollReveal>
+
+              <ScrollReveal variant="card" delay={0.15}>
+                <aside className="space-y-5 rounded-2xl bg-[#101113] p-6">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#ff9297]">
+                      Studio Information
+                    </p>
+                    <h2 className="mt-1.5 text-xl font-medium text-white">
+                      {businessName}
+                    </h2>
                   </div>
-                )}
 
-                {whatsappUrl && (
-                  <div className="flex items-start gap-3">
-                    <MessageCircle className="mt-0.5 size-4 shrink-0 text-[#25D366]" />
+                  <div className="space-y-4 text-sm text-stone-300">
+                    {address && (
+                      <div className="flex items-start gap-3.5">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#bc1520]/15 text-[#ff9297]">
+                          <MapPin className="size-4" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                            Address
+                          </p>
+                          <p className="mt-0.5 leading-6 text-white">{address}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {hours && (
+                      <div className="flex items-start gap-3.5">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#bc1520]/15 text-[#ff9297]">
+                          <Clock className="size-4" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                            Working Hours
+                          </p>
+                          <p className="mt-0.5 text-white">{hours}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {settings?.contact_phone && (
+                      <div className="flex items-start gap-3.5">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#bc1520]/15 text-[#ff9297]">
+                          <Phone className="size-4" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                            Phone
+                          </p>
+                          <a
+                            href={
+                              buildTelHref(settings.contact_phone) ??
+                              `tel:${settings.contact_phone}`
+                            }
+                            className="mt-0.5 block font-medium text-white hover:text-[#ff9297]"
+                          >
+                            {formatPhoneDisplay(settings.contact_phone) ||
+                              settings.contact_phone}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {settings?.contact_email && (
+                      <div className="flex items-start gap-3.5">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#bc1520]/15 text-[#ff9297]">
+                          <Mail className="size-4" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                            Email
+                          </p>
+                          <a
+                            href={`mailto:${settings.contact_email}`}
+                            className="mt-0.5 block break-all font-medium text-white hover:text-[#ff9297]"
+                          >
+                            {settings.contact_email}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {whatsappUrl && (
                     <a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium text-white hover:text-[#ff9297]"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-[#0b1f12] transition-opacity hover:opacity-90"
                     >
-                      {formatPhoneDisplay(settings?.whatsapp_number)} (WhatsApp)
+                      <MessageCircle className="size-4 fill-current" />
+                      Chat directly on WhatsApp
                     </a>
-                  </div>
-                )}
+                  )}
+                </aside>
+              </ScrollReveal>
+            </div>
 
-                {settings?.contact_phone && (
-                  <div className="flex items-start gap-3">
-                    <Phone className="mt-0.5 size-4 shrink-0 text-[#ff9297]" />
-                    <a
-                      href={buildTelHref(settings.contact_phone) ?? `tel:${settings.contact_phone}`}
-                      className="hover:text-white"
-                    >
-                      {formatPhoneDisplay(settings.contact_phone) || settings.contact_phone}
-                    </a>
-                  </div>
-                )}
+            <div className="lg:col-span-7">
+              <ScrollReveal variant="card" delay={0.12}>
+                <EnquiryForm
+                  services={services}
+                  initialServiceSlug={params.service}
+                />
+              </ScrollReveal>
+            </div>
+          </div>
 
-                {settings?.contact_email && (
-                  <div className="flex items-start gap-3">
-                    <Mail className="mt-0.5 size-4 shrink-0 text-[#ff9297]" />
-                    <a
-                      href={`mailto:${settings.contact_email}`}
-                      className="break-all hover:text-white"
-                    >
-                      {settings.contact_email}
-                    </a>
-                  </div>
-                )}
+          {mapsEmbedUrl && (
+            <ScrollReveal variant="card" delay={0.12}>
+              <div className="mt-10 h-[300px] w-full overflow-hidden rounded-2xl bg-[#101113] sm:h-[380px] lg:h-[420px]">
+                <iframe
+                  src={mapsEmbedUrl}
+                  title={`${businessName} Google Maps location`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="size-full border-0"
+                  allowFullScreen
+                />
               </div>
-            </div>
-
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-[#0b1f12] transition-opacity hover:opacity-90"
-              >
-                <MessageCircle className="size-4 fill-current" />
-                Chat directly on WhatsApp
-              </a>
-            )}
-            </aside>
-          </ScrollReveal>
-
-          <ScrollReveal variant="card" delay={0.18} className="order-1 lg:order-2">
-            <EnquiryForm
-              services={services}
-              initialServiceSlug={params.service}
-            />
-          </ScrollReveal>
+            </ScrollReveal>
+          )}
         </div>
-
-        {mapsEmbedUrl && (
-          <ScrollReveal variant="card" delay={0.12}>
-            <div className="mt-8 h-[300px] w-full overflow-hidden rounded-2xl bg-[#151618] sm:h-[380px] lg:h-[420px]">
-              <iframe
-                src={mapsEmbedUrl}
-                title={`${businessName} Google Maps location`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="size-full border-0"
-                allowFullScreen
-              />
-            </div>
-          </ScrollReveal>
-        )}
       </section>
     </PublicShell>
   );

@@ -5,6 +5,8 @@ export const ADMIN_SECTIONS = [
   "about",
   "services",
   "gallery",
+  "contact",
+  "why-choose-us",
   "brands",
   "process",
   "testimonials",

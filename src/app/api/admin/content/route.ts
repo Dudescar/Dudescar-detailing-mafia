@@ -2,6 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { SITE_CONTENT_TAG } from "@/lib/cms";
+import { createServiceRoleSupabaseClient } from "@/lib/supabase/public";
 
 const SINGLETON_TABLES = new Set(["site_settings", "hero_content"]);
 
@@ -17,14 +18,18 @@ const ALLOWED_TABLES = new Set([
   "gallery_items",
   "enquiries",
   "testimonials",
+  "why_choose_us_items",
 ]);
 
 function refreshPublicCache() {
   revalidateTag(SITE_CONTENT_TAG);
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/services");
   revalidatePath("/services/[slug]", "page");
+  revalidatePath("/ml/services");
+  revalidatePath("/ml/services/[slug]", "page");
   revalidatePath("/gallery");
   revalidatePath("/contact");
   revalidatePath("/sitemap.xml");
@@ -109,6 +114,7 @@ export async function GET() {
     testimonialsRes,
     enquiriesRes,
     keepaliveRes,
+    whyChooseRes,
   ] = await Promise.all([
     supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
     supabase.from("hero_content").select("*").eq("id", 1).maybeSingle(),
@@ -153,6 +159,10 @@ export async function GET() {
       .select("last_ping_at, ping_count")
       .eq("id", 1)
       .maybeSingle(),
+    supabase
+      .from("why_choose_us_items")
+      .select("*")
+      .order("sort_order", { ascending: true }),
   ]);
 
   const errors = [
@@ -189,6 +199,7 @@ export async function GET() {
     testimonials: testimonialsRes.data ?? [],
     enquiries: enquiriesRes.data ?? [],
     keepalive: keepaliveRes.data ?? null,
+    whyChooseUs: whyChooseRes.error ? [] : (whyChooseRes.data ?? []),
   });
 }
 
@@ -210,8 +221,10 @@ export async function PUT(request: NextRequest) {
 
   const cleanData = sanitizePayload(body.table, body.data);
 
+  const db = createServiceRoleSupabaseClient() ?? supabase;
+
   if (SINGLETON_TABLES.has(body.table)) {
-    let { data, error } = await supabase
+    let { data, error } = await db
       .from(body.table)
       .upsert({ id: 1, ...cleanData }, { onConflict: "id" })
       .select()
@@ -220,15 +233,36 @@ export async function PUT(request: NextRequest) {
     if (
       error &&
       body.table === "site_settings" &&
-      /address_(area|district|state|country|pin)/i.test(error.message)
+      /(address_(area|district|state|country|pin)|why_choose_|(about|services|gallery|contact)_banner_)/i.test(
+        error.message
+      )
     ) {
       const fallbackData = { ...cleanData };
-      delete fallbackData.address_area;
-      delete fallbackData.address_district;
-      delete fallbackData.address_state;
-      delete fallbackData.address_country;
-      delete fallbackData.address_pin;
-      const retry = await supabase
+      if (/address_(area|district|state|country|pin)/i.test(error.message)) {
+        delete fallbackData.address_area;
+        delete fallbackData.address_district;
+        delete fallbackData.address_state;
+        delete fallbackData.address_country;
+        delete fallbackData.address_pin;
+      }
+      if (/why_choose_/i.test(error.message)) {
+        delete fallbackData.why_choose_index;
+        delete fallbackData.why_choose_title;
+        delete fallbackData.why_choose_image_url;
+        delete fallbackData.why_choose_image_public_id;
+        delete fallbackData.why_choose_image_alt;
+      }
+      if (/(about|services|gallery|contact)_banner_/i.test(error.message)) {
+        delete fallbackData.about_banner_url;
+        delete fallbackData.about_banner_public_id;
+        delete fallbackData.services_banner_url;
+        delete fallbackData.services_banner_public_id;
+        delete fallbackData.gallery_banner_url;
+        delete fallbackData.gallery_banner_public_id;
+        delete fallbackData.contact_banner_url;
+        delete fallbackData.contact_banner_public_id;
+      }
+      const retry = await db
         .from(body.table)
         .upsert({ id: 1, ...fallbackData }, { onConflict: "id" })
         .select()
@@ -251,7 +285,7 @@ export async function PUT(request: NextRequest) {
 
   if (body.table === "gallery_items") {
     const constraintErr = await validateGalleryConstraints(
-      supabase,
+      db,
       cleanData,
       String(body.id)
     );
@@ -260,7 +294,7 @@ export async function PUT(request: NextRequest) {
     }
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from(body.table)
     .update(cleanData)
     .eq("id", body.id)
@@ -297,10 +331,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid create payload." }, { status: 400 });
   }
 
+  const db = createServiceRoleSupabaseClient() ?? supabase;
   const cleanData = sanitizePayload(body.table, body.data);
 
   if (body.table === "gallery_items") {
-    const constraintErr = await validateGalleryConstraints(supabase, cleanData);
+    const constraintErr = await validateGalleryConstraints(db, cleanData);
     if (constraintErr) {
       return NextResponse.json({ error: constraintErr }, { status: 400 });
     }
@@ -308,7 +343,7 @@ export async function POST(request: NextRequest) {
 
   if (body.table === "process_steps" || body.table === "studio_stats") {
     const maxLimit = body.table === "process_steps" ? 3 : 4;
-    const { count, error: countErr } = await supabase
+    const { count, error: countErr } = await db
       .from(body.table)
       .select("id", { count: "exact", head: true });
     if (countErr) {
@@ -327,7 +362,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from(body.table)
     .insert(cleanData)
     .select()
@@ -363,7 +398,8 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Invalid delete payload." }, { status: 400 });
   }
 
-  const { error } = await supabase.from(body.table).delete().eq("id", body.id);
+  const db = createServiceRoleSupabaseClient() ?? supabase;
+  const { error } = await db.from(body.table).delete().eq("id", body.id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

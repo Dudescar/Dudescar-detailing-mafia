@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
  ArrowUpRight,
  Award,
@@ -13,7 +14,9 @@ import {
  ListChecks,
  LogOut,
  Menu,
+ Phone,
  Settings,
+ ShieldCheck,
  Sparkles,
  Star,
  Wrench,
@@ -34,11 +37,13 @@ import { HeroSection } from "@/components/admin/sections/HeroSection";
 import { AboutSection } from "@/components/admin/sections/AboutSection";
 import { ServicesSection } from "@/components/admin/sections/ServicesSection";
 import { GallerySection } from "@/components/admin/sections/GallerySection";
+import { ContactSection } from "@/components/admin/sections/ContactSection";
 import {
  BrandsSection,
  ProcessSection,
 } from "@/components/admin/sections/BrandsProcessSections";
 import { EnquiriesSection } from "@/components/admin/sections/EnquiriesSection";
+import { WhyChooseUsAdminSection } from "@/components/admin/sections/WhyChooseUsSection";
 import {
  TestimonialsSectionAdmin,
  WebsiteSettingsSection,
@@ -55,6 +60,7 @@ import type {
  SiteSettings,
  StudioStat,
  TestimonialItem,
+ WhyChooseUsItem,
 } from "@/types/cms";
 
 export interface AdminInitialPayload {
@@ -71,6 +77,7 @@ export interface AdminInitialPayload {
  testimonials: TestimonialItem[];
  enquiries: EnquiryItem[];
  keepalive: { last_ping_at: string; ping_count: number } | null;
+ whyChooseUs: WhyChooseUsItem[];
 }
 
 const SIDEBAR_ITEMS = [
@@ -80,6 +87,8 @@ const SIDEBAR_ITEMS = [
  { key: "about", label: "About", icon: Info },
  { key: "services", label: "Services", icon: Wrench },
  { key: "gallery", label: "Gallery", icon: ImageIcon },
+ { key: "contact", label: "Contact", icon: Phone },
+ { key: "why-choose-us", label: "Why Choose Us", icon: ShieldCheck },
  { key: "brands", label: "Brands", icon: Car },
  { key: "process", label: "Process", icon: ListChecks },
  { key: "testimonials", label: "Customer Feedback", icon: Star },
@@ -115,8 +124,12 @@ export function AdminDashboard({
  initial.testimonials
  );
  const [enquiries, setEnquiries] = useState<EnquiryItem[]>(initial.enquiries);
+ const [whyChooseUs, setWhyChooseUs] = useState<WhyChooseUsItem[]>(
+ initial.whyChooseUs ?? []
+ );
 
- const [busyKey, setBusyKey] = useState<string | null>(null);
+  const router = useRouter();
+  const [busyKey, setBusyKey] = useState<string | null>(null);
  const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(
  null
  );
@@ -155,8 +168,9 @@ export function AdminDashboard({
  if (!res.ok) {
  throw new Error(json.error || "Request failed");
  }
- notify("ok", successMsg);
- return { ok: true, data: (json.data ?? null) as never };
+      notify("ok", successMsg);
+      router.refresh();
+      return { ok: true, data: (json.data ?? null) as never };
  } catch (err) {
  notify("err", err instanceof Error ? err.message : "Operation failed");
  return { ok: false, data: null };
@@ -348,6 +362,29 @@ export function AdminDashboard({
  categories={categories}
  setCategories={setCategories}
  services={services}
+ apiRequest={apiRequest}
+ requestConfirm={setConfirmRequest}
+ busyKey={busyKey}
+ onError={(m) => notify("err", m)}
+ />
+ )}
+
+ {activeTab === "contact" && (
+ <ContactSection
+ settings={settings}
+ setSettings={setSettings}
+ apiRequest={apiRequest}
+ busyKey={busyKey}
+ onError={(m) => notify("err", m)}
+ />
+ )}
+
+ {activeTab === "why-choose-us" && (
+ <WhyChooseUsAdminSection
+ settings={settings}
+ setSettings={setSettings}
+ items={whyChooseUs}
+ setItems={setWhyChooseUs}
  apiRequest={apiRequest}
  requestConfirm={setConfirmRequest}
  busyKey={busyKey}

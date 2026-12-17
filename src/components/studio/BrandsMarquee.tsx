@@ -4,7 +4,15 @@ import { useState } from "react";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import type { BrandItem } from "@/types/cms";
 
-function BrandMark({ name, logoUrl }: { name: string; logoUrl: string }) {
+function BrandMark({
+  name,
+  logoUrl,
+  dark = false,
+}: {
+  name: string;
+  logoUrl: string;
+  dark?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
 
   return (
@@ -13,12 +21,20 @@ function BrandMark({ name, logoUrl }: { name: string; logoUrl: string }) {
         <img
           src={logoUrl}
           alt=""
-          className="h-12 w-20 object-contain md:h-16 md:w-24"
+          className={`h-12 w-20 object-contain md:h-16 md:w-24 ${
+            dark ? "brightness-0 invert" : ""
+          }`}
           loading="lazy"
           onError={() => setFailed(true)}
         />
       )}
-      <span className="text-center text-sm font-medium text-neutral-800">{name}</span>
+      <span
+        className={`text-center text-sm font-medium ${
+          dark ? "text-stone-300" : "text-neutral-800"
+        }`}
+      >
+        {name}
+      </span>
     </div>
   );
 }
@@ -50,30 +66,39 @@ function SplitIndexLabel({
 export function BrandsMarquee({
   indexLabel,
   title,
-  description,
   brands,
+  surface = "cream",
 }: {
   indexLabel: string;
   title: string;
-  description: string;
+  description?: string;
   brands: BrandItem[];
+  surface?: "cream" | "white" | "black";
 }) {
+  const isDark = surface === "black";
+
   return (
-    <section className="studio-shell studio-section" aria-labelledby="brands-title">
+    <section
+      className={`w-full overflow-hidden py-8 sm:py-12 ${
+        surface === "black"
+          ? "bg-[#000000] text-white"
+          : surface === "white"
+            ? "bg-white text-[#222326]"
+            : "bg-[#eeece8] text-[#222326]"
+      }`}
+      aria-labelledby="brands-title"
+    >
       <ScrollReveal>
-        <div className="overflow-hidden rounded-xl bg-[#eeece8] text-[#222326]">
-        <div className="section-heading px-5 pt-6 sm:px-8 sm:pt-8">
-          <div>
-            <SplitIndexLabel text={indexLabel} light />
-            <h2 id="brands-title" className="display-title mt-3">
-              {title}
-            </h2>
-          </div>
-          <p className="max-w-[30ch] text-sm leading-6 text-neutral-700">
-            {description}
-          </p>
+        <div className="studio-shell mb-5 text-center sm:mb-8">
+          <SplitIndexLabel text={indexLabel} light={!isDark} />
+          <h2
+            id="brands-title"
+            className="mt-2 text-2xl font-medium tracking-[-0.04em] sm:text-3xl md:text-4xl"
+          >
+            {title}
+          </h2>
         </div>
-        <div id="brand-logos" className="marquee overflow-hidden pt-4 pb-8">
+        <div id="brand-logos" className="marquee w-full overflow-hidden pt-4 pb-6">
           <div className="marquee-track flex w-max">
             <div className="marquee-group flex">
               {brands.map((brand) => (
@@ -81,6 +106,7 @@ export function BrandsMarquee({
                   key={brand.id}
                   name={brand.name}
                   logoUrl={brand.logo_url}
+                  dark={isDark}
                 />
               ))}
             </div>
@@ -90,11 +116,11 @@ export function BrandsMarquee({
                   key={`${brand.id}-clone`}
                   name={brand.name}
                   logoUrl={brand.logo_url}
+                  dark={isDark}
                 />
               ))}
             </div>
           </div>
-        </div>
         </div>
       </ScrollReveal>
     </section>
