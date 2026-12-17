@@ -14,10 +14,12 @@ import { HeroMedia } from "@/components/studio/HeroMedia";
 import { ServiceCarousel } from "@/components/studio/ServiceCarousel";
 import { BrandsMarquee } from "@/components/studio/BrandsMarquee";
 import { TestimonialsSection } from "@/components/studio/TestimonialsSection";
+import { WhyChooseUsSection } from "@/components/studio/WhyChooseUsSection";
+import { VisitStudioSection } from "@/components/studio/VisitStudioSection";
 import { GalleryShowcaseVideo } from "@/components/studio/GalleryShowcaseVideo";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { StatCounter } from "@/components/studio/StatCounter";
-import { Arrow, ProcessIcon } from "@/components/studio/StudioIcons";
+import { Arrow } from "@/components/studio/StudioIcons";
 import { StudioImage } from "@/components/studio/StudioMedia";
 
 export const revalidate = 3600;
@@ -93,10 +95,10 @@ export default async function HomePage() {
     hero,
     stats,
     services,
-    processSteps,
     brands,
     gallery,
     testimonials,
+    whyChooseUs,
   } = site;
 
   if (!configured || (!settings && !hero && services.length === 0)) {
@@ -165,7 +167,7 @@ export default async function HomePage() {
       {hero && (
         <section
           id="home"
-          className="w-full bg-[var(--hero-backdrop-bg,#000000)] pb-10 sm:pb-14"
+          className="w-full bg-[var(--hero-backdrop-bg,#000000)] pb-9"
           aria-labelledby="hero-title"
         >
           <div className="hero-shell">
@@ -200,7 +202,7 @@ export default async function HomePage() {
           </div>
 
           {stats.length > 0 && (
-            <dl className="hero-stats mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+            <dl className="hero-stats mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
               {stats.map((stat, index) => (
                 <ScrollReveal
                   key={stat.id}
@@ -234,25 +236,85 @@ export default async function HomePage() {
       )}
 
       <section
+        id="about-us"
+        className="w-full overflow-x-clip bg-white py-10 text-[#222326] sm:py-14"
+        aria-labelledby="about-title"
+      >
+        <div className="studio-shell">
+          <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
+            <ScrollReveal variant="card" delay={0.05}>
+              <div className="aspect-[1.45] overflow-hidden rounded-xl bg-neutral-100">
+                <StudioImage
+                  src={settings?.about_image_url || "/detailing-process.png"}
+                  alt={
+                    settings?.about_image_alt ||
+                    settings?.about_title ||
+                    "About our detailing studio"
+                  }
+                  className="size-full object-cover object-[center_42%]"
+                />
+              </div>
+            </ScrollReveal>
+
+            <div>
+              <ScrollReveal direction="left" delay={0}>
+                <p className="section-index light-index">
+                  {stripLeadingIndex(settings?.about_index) || "About Us"}
+                </p>
+                <h2
+                  id="about-title"
+                  className="display-title mt-3 text-[#222326]"
+                >
+                  {settings?.about_heading ||
+                    settings?.about_title ||
+                    "Good finishes come from careful work."}
+                </h2>
+              </ScrollReveal>
+              {settings?.about_description && (
+                <ScrollReveal delay={0.14}>
+                  <p className="mt-4 max-w-[54ch] text-sm leading-6 text-neutral-700 sm:text-base sm:leading-7">
+                    {settings.about_description}
+                  </p>
+                </ScrollReveal>
+              )}
+              <ScrollReveal delay={0.22}>
+                <Link
+                  href="/about"
+                  className="studio-button mt-6 inline-flex"
+                >
+                  More about us
+                </Link>
+              </ScrollReveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
         id="services"
         className="w-full bg-[#eeece8] py-8 text-[#222326] sm:py-12"
         aria-labelledby="services-title"
       >
         <div className="studio-shell">
           <ScrollReveal>
-            <div className="section-heading !flex-nowrap items-end justify-between gap-3">
+            <div className="section-heading flex-col items-start justify-between gap-4 md:flex-row md:items-end">
               <div className="min-w-0 flex-1">
                 <p className="section-index light-index">
-                  {stripLeadingIndex(settings?.services_index) || "Services"}
+                  {stripLeadingIndex(settings?.services_index) || "Our Services"}
                 </p>
                 <h2 id="services-title" className="display-title mt-3">
                   {settings?.services_title || "Care in every detail."}
                 </h2>
               </div>
-              <div className="hidden shrink-0 flex-col items-end gap-2 md:flex">
+              <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
+                {settings?.services_description && (
+                  <p className="max-w-[36ch] text-sm leading-6 text-neutral-700 md:text-right">
+                    {settings.services_description}
+                  </p>
+                )}
                 <Link
                   href="/services"
-                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#a81525] hover:text-[#222326]"
+                  className="hidden min-h-10 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#a81525] hover:text-[#222326] md:inline-flex"
                 >
                   View all services <Arrow className="size-4" />
                 </Link>
@@ -270,94 +332,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {settings && (
-        <section
-          id="about-us"
-          className="studio-shell studio-section overflow-x-clip"
-          aria-labelledby="about-title"
-        >
-          <div className="grid gap-2 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-            <div>
-              <ScrollReveal direction="left" delay={0}>
-                <SectionIndex number="03">
-                  {settings.about_index || "The CAR CARE standard"}
-                </SectionIndex>
-              </ScrollReveal>
-              <ScrollReveal direction="left" delay={0.08}>
-                <h2 id="about-title" className="display-title mt-3 mb-6 md:mb-8">
-                  {settings.about_title}
-                </h2>
-              </ScrollReveal>
-              <ScrollReveal variant="card" delay={0.14}>
-                <div className="aspect-[1.65] overflow-hidden rounded-xl bg-[#252627]">
-                  <StudioImage
-                    src={settings.about_image_url}
-                    alt={settings.about_image_alt || settings.about_title}
-                    className="size-full object-cover object-[center_42%]"
-                  />
-                </div>
-              </ScrollReveal>
-            </div>
-            <div className="relative rounded-xl bg-[#252629] p-5 sm:p-8">
-              <ScrollReveal delay={0.08}>
-                <SplitLabel text={settings.about_since_label} />
-              </ScrollReveal>
-              <ScrollReveal delay={0.16}>
-                <h3 className="mt-5 max-w-[18ch] text-3xl leading-tight tracking-[-0.05em] sm:text-4xl">
-                  {settings.about_heading}
-                </h3>
-              </ScrollReveal>
-              <ScrollReveal delay={0.24}>
-                <p className="mt-4 max-w-[52ch] text-sm leading-6 text-stone-200">
-                  {settings.about_description}
-                </p>
-              </ScrollReveal>
-              <ScrollReveal delay={0.32}>
-                <div className="mt-4 flex flex-wrap gap-4">
-                  <Link
-                    href="/about"
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#ff9297] hover:text-white"
-                  >
-                    {settings.about_cta_text || "About the studio"}{" "}
-                    <Arrow className="size-4" />
-                  </Link>
-                  <Link
-                    href="/gallery"
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-300 hover:text-white"
-                  >
-                    Explore gallery <Arrow className="size-4" />
-                  </Link>
-                </div>
-              </ScrollReveal>
-            </div>
-          </div>
-
-          {processSteps.length > 0 && (
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
-              {processSteps.map((step, index) => (
-                <ScrollReveal
-                  key={step.id}
-                  variant="card"
-                  delay={index * 0.09}
-                  className="flex"
-                >
-                  <article className="card-pop w-full rounded-lg bg-[#eeece8] p-5 text-[#222326] sm:p-6">
-                    <div className="flex items-center justify-between text-[#a81525]">
-                      <span className="text-xs font-semibold">{step.number}</span>
-                      <ProcessIcon name={step.icon_name} />
-                    </div>
-                    <h3 className="mt-4 text-2xl tracking-[-0.04em]">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-neutral-700">
-                      {step.description}
-                    </p>
-                  </article>
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {brands.length > 0 && (
         <BrandsMarquee
@@ -400,37 +374,38 @@ export default async function HomePage() {
         return (
           <section
             id="gallery"
-            className="studio-shell studio-section"
+            className="w-full bg-white py-10 text-[#222326] sm:py-14"
             aria-labelledby="gallery-title"
           >
-            <ScrollReveal>
-              <div className="section-heading">
-                <div>
-                  <SectionIndex number="05">
-                    {settings?.gallery_index || "Gallery"}
-                  </SectionIndex>
-                  <h2 id="gallery-title" className="display-title mt-3">
-                    {settings?.gallery_title || "Inside the studio."}
-                  </h2>
+            <div className="studio-shell">
+              <ScrollReveal>
+                <div className="section-heading !flex-col !items-start gap-3 md:!flex-row md:!flex-nowrap md:!items-end md:justify-between md:gap-6">
+                  <div className="w-full min-w-0 md:flex-1">
+                    <p className="section-index light-index">
+                      {stripLeadingIndex(settings?.gallery_index) || "Gallery"}
+                    </p>
+                    <h2 id="gallery-title" className="display-title mt-3 text-[#222326]">
+                      {settings?.gallery_title || "Inside the studio."}
+                    </h2>
+                  </div>
+                  <Link
+                    href="/gallery"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#a81525] hover:text-[#222326]"
+                  >
+                    View full gallery <Arrow className="size-4" />
+                  </Link>
                 </div>
-                <Link
-                  href="/gallery"
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#ff9297] hover:text-white"
-                >
-                  View full gallery <Arrow className="size-4" />
-                </Link>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
 
-            <div className="grid gap-3 md:grid-cols-[1.45fr_1fr] md:items-stretch">
+            <div className="grid gap-3 md:h-[28rem] md:grid-cols-[1.45fr_1fr] md:items-stretch lg:h-[34rem]">
               {/* Left large featured showcase */}
-              <ScrollReveal variant="card" delay={0} className="h-full">
+              <ScrollReveal variant="card" delay={0} className="h-full min-h-0">
                 <Link
                   href="/gallery"
-                  className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
+                  className="group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                 >
                   <div className="h-full overflow-hidden">
-                    {renderMedia(leftItem, "aspect-[1.55] md:h-full")}
+                    {renderMedia(leftItem, "aspect-[1.55] md:aspect-auto md:h-full")}
                   </div>
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-4 text-sm text-stone-100">
                     <span className="font-medium group-hover:text-white">
@@ -444,17 +419,17 @@ export default async function HomePage() {
               {/* Right column: 2nd & 3rd side-by-side on mobile, stacked vertically matching left height on tablet/desktop */}
               {(rightTopItem || rightBottomItem) && (
                 <div
-                  className={`grid grid-cols-2 gap-3 md:h-full md:grid-cols-1 md:gap-3 ${
+                  className={`grid min-h-0 grid-cols-2 gap-3 md:h-full md:grid-cols-1 md:gap-3 ${
                     rightTopItem && rightBottomItem
-                      ? "md:grid-rows-2"
-                      : "md:grid-rows-1"
+                      ? "md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]"
+                      : "md:grid-rows-[minmax(0,1fr)]"
                   }`}
                 >
                   {rightTopItem && (
-                    <ScrollReveal variant="card" delay={0.1} className="h-full">
+                    <ScrollReveal variant="card" delay={0.1} className="h-full min-h-0">
                       <Link
                         href="/gallery"
-                        className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
+                        className="group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                       >
                         <div className="h-full overflow-hidden">
                           {renderMedia(
@@ -473,10 +448,10 @@ export default async function HomePage() {
                   )}
 
                   {rightBottomItem && (
-                    <ScrollReveal variant="card" delay={0.2} className="h-full">
+                    <ScrollReveal variant="card" delay={0.2} className="h-full min-h-0">
                       <Link
                         href="/gallery"
-                        className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
+                        className="group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                       >
                         <div className="h-full overflow-hidden">
                           {renderMedia(
@@ -498,77 +473,20 @@ export default async function HomePage() {
                 </div>
               )}
             </div>
+            </div>
           </section>
         );
       })()}
 
-      {settings && (
-        <section
-          id="contact"
-          className="studio-section w-full bg-[#eeece8] py-8 sm:py-12"
-          aria-labelledby="contact-title"
-        >
-          <ScrollReveal>
-            <div className="studio-shell">
-              <div className="grid overflow-hidden rounded-xl bg-[#bc1520] sm:grid-cols-2">
-                <div className="p-6 text-center sm:p-9 sm:text-left lg:p-12">
-                  <p className="section-index !text-white">
-                    {stripLeadingIndex(settings.contact_index) || "Visit the studio"}
-                  </p>
-                  <h2
-                    id="contact-title"
-                    className="display-title mx-auto mt-4 max-w-[15ch] text-white sm:mx-0"
-                  >
-                    {settings.contact_title || "Ready for a better finish?"}
-                  </h2>
-                  {(() => {
-                    const visitLine =
-                      [
-                        settings.business_address || settings.studio_location,
-                        settings.opening_hours || settings.studio_hours,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || settings.contact_hours;
-                    if (!visitLine) return null;
-                    return (
-                      <p className="mt-4 text-sm leading-6 text-white">
-                        {visitLine}
-                      </p>
-                    );
-                  })()}
-                  <div className="mt-6 grid grid-cols-1 gap-3 sm:inline-grid sm:auto-cols-fr sm:grid-flow-col">
-                    <Link
-                      href="/contact"
-                      className="studio-button studio-button-light min-h-[46px] w-full justify-center whitespace-nowrap"
-                    >
-                      {settings.contact_cta_text || "Book a consultation"}
-                    </Link>
-                    {whatsappUrl && (
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-black/20 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-black/35"
-                      >
-                        WhatsApp Studio
-                      </a>
-                    )}
-                  </div>
-                </div>
-                <div className="relative min-h-48 bg-[#232426]">
-                  {settings.contact_image_url && (
-                    <StudioImage
-                      src={settings.contact_image_url}
-                      alt=""
-                      className="absolute inset-0 size-full object-cover"
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-        </section>
-      )}
+      <WhyChooseUsSection
+        indexLabel={settings?.why_choose_index}
+        title={settings?.why_choose_title}
+        imageUrl={settings?.why_choose_image_url}
+        imageAlt={settings?.why_choose_image_alt}
+        items={whyChooseUs}
+      />
+
+      {settings && <VisitStudioSection settings={settings} whatsappUrl={whatsappUrl} />}
 
       {/* Customer Feedback immediately above the footer */}
       <TestimonialsSection

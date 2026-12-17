@@ -15,6 +15,7 @@ import type {
   SiteSettings,
   StudioStat,
   TestimonialItem,
+  WhyChooseUsItem,
 } from "@/types/cms";
 
 export const SITE_CONTENT_TAG = "site-content";
@@ -31,9 +32,10 @@ const EMPTY_PUBLIC_DATA: PublicSiteData = {
   categories: [],
   gallery: [],
   testimonials: [],
+  whyChooseUs: [],
 };
 
-const SETTINGS_COLUMNS = [
+const BASE_SETTINGS_COLUMNS = [
   "id",
   "business_name",
   "studio_name",
@@ -81,6 +83,23 @@ const SETTINGS_COLUMNS = [
   "contact_image_url",
   "contact_image_public_id",
   "updated_at",
+].join(", ");
+
+const SETTINGS_COLUMNS = [
+  BASE_SETTINGS_COLUMNS,
+  "why_choose_index",
+  "why_choose_title",
+  "why_choose_image_url",
+  "why_choose_image_public_id",
+  "why_choose_image_alt",
+  "about_banner_url",
+  "about_banner_public_id",
+  "services_banner_url",
+  "services_banner_public_id",
+  "gallery_banner_url",
+  "gallery_banner_public_id",
+  "contact_banner_url",
+  "contact_banner_public_id",
 ].join(", ");
 
 const HERO_COLUMNS = [
@@ -132,6 +151,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       categoriesRes,
       galleryRes,
       testimonialsRes,
+      whyChooseRes,
     ] = await Promise.all([
       supabase
         .from("site_settings")
@@ -192,7 +212,28 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
         .eq("is_approved", true)
         .order("sort_order", { ascending: true })
         .returns<TestimonialItem[]>(),
+      supabase
+        .from("why_choose_us_items")
+        .select("id, title, description, sort_order, is_active")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .returns<WhyChooseUsItem[]>(),
     ]);
+
+    let settingsData = settingsRes.data ?? null;
+    let settingsError = settingsRes.error;
+    if (
+      settingsError &&
+      /(why_choose_|_banner_)/i.test(settingsError.message)
+    ) {
+      const fallbackSettings = await supabase
+        .from("site_settings")
+        .select(BASE_SETTINGS_COLUMNS)
+        .eq("id", 1)
+        .maybeSingle<SiteSettings>();
+      settingsData = fallbackSettings.data ?? null;
+      settingsError = fallbackSettings.error;
+    }
 
     let galleryItems = galleryRes.data ?? [];
     if (galleryRes.error) {
@@ -211,7 +252,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
     }
 
     const firstError =
-      settingsRes.error?.message ||
+      settingsError?.message ||
       heroRes.error?.message ||
       servicesRes.error?.message ||
       null;
@@ -219,7 +260,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
     return {
       configured: true,
       dbError: firstError,
-      settings: settingsRes.data ?? null,
+      settings: settingsData,
       hero: heroRes.data ?? null,
       stats: statsRes.data ?? [],
       services: servicesRes.data ?? [],
@@ -228,6 +269,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       categories: categoriesRes.data ?? [],
       gallery: galleryItems,
       testimonials: testimonialsRes.data ?? [],
+      whyChooseUs: whyChooseRes.error ? [] : (whyChooseRes.data ?? []),
     };
   } catch {
     return { ...EMPTY_PUBLIC_DATA, configured: true };

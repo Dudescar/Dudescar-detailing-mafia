@@ -82,7 +82,7 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[var(--hero-backdrop-bg,#000000)]/95 backdrop-blur-xl">
+    <header className="relative z-40 bg-[#000000]">
       <div className="studio-shell flex h-17 items-center justify-between gap-3 md:h-20">
         <BrandLogo src={logoUrl} studioName={businessName} href="/" />
         <div className="flex items-center gap-2 sm:gap-3">
@@ -235,35 +235,46 @@ export function SiteHeader({
                     Services
                   </span>
                   <ChevronDown
-                    className={`size-4 shrink-0 text-[#ff6b74] transition-transform duration-200 ${
+                    className={`size-4 shrink-0 text-[#ff6b74] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       servicesExpanded ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
-                {servicesExpanded && (
-                  <div className="mb-3 ml-2 border-l border-[#ff6b74]/30 pl-4">
-                    <Link
-                      href="/services"
-                      onClick={closeMenu}
-                      className="group flex min-h-11 items-center border-b border-white/10 py-2 text-base font-medium tracking-[-0.02em] text-[#ff9297] transition-colors hover:text-white sm:text-lg"
-                    >
-                      <span>All Services</span>
-                    </Link>
-                    <div className="divide-y divide-white/10">
-                      {services.map((service) => (
-                        <Link
-                          key={service.id}
-                          href={`/services/${service.slug}`}
-                          onClick={closeMenu}
-                          className="group flex min-h-11 items-center py-2 text-base font-medium tracking-[-0.02em] text-stone-200 transition-colors hover:text-[#ff9297] sm:text-lg"
-                        >
-                          <span className="truncate">{service.title}</span>
-                        </Link>
-                      ))}
+                <div
+                  aria-hidden={!servicesExpanded}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    servicesExpanded
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="mb-3 ml-2 pl-4">
+                      <Link
+                        href="/services"
+                        onClick={closeMenu}
+                        tabIndex={servicesExpanded ? undefined : -1}
+                        className="group flex min-h-10 items-center py-1.5 text-base font-medium tracking-[-0.02em] text-[#ff9297] transition-colors hover:text-white sm:text-lg"
+                      >
+                        <span>All Services</span>
+                      </Link>
+                      <div>
+                        {services.map((service) => (
+                          <Link
+                            key={service.id}
+                            href={`/services/${service.slug}`}
+                            onClick={closeMenu}
+                            tabIndex={servicesExpanded ? undefined : -1}
+                            className="group flex min-h-10 items-center py-1.5 text-base font-medium tracking-[-0.02em] text-stone-200 transition-colors hover:text-[#ff9297] sm:text-lg"
+                          >
+                            <span className="truncate">{service.title}</span>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
 
               {bottomLinks.map((item) => (

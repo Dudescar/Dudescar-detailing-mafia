@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { getPublicSiteData } from "@/lib/cms";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getCentralBusinessInfo } from "@/lib/business-info";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
+import { PageHeroBanner } from "@/components/studio/PageHeroBanner";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { ServicesGridCards } from "@/components/studio/ServicesGridCards";
+import { VisitStudioSection } from "@/components/studio/VisitStudioSection";
 
 export const revalidate = 3600;
 
@@ -50,9 +53,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ServicesPage() {
   const site = await getPublicSiteData();
   const { settings, services } = site;
+  const info = getCentralBusinessInfo(settings);
+  const whatsappUrl = buildWhatsAppUrl(
+    settings?.whatsapp_number,
+    `Hello ${info.businessName}, I would like to book a detailing consultation.`
+  );
 
   return (
-    <PublicShell site={site}>
+    <PublicShell site={site} flushFooter={Boolean(settings)}>
       <JsonLd
         data={[
           buildWebPageSchema({
@@ -67,6 +75,7 @@ export default async function ServicesPage() {
           ]),
         ]}
       />
+      <PageHeroBanner imageUrl={settings?.services_banner_url} title="Services" />
       <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
         <div className="section-heading">
           <ScrollReveal direction="left">
@@ -74,9 +83,15 @@ export default async function ServicesPage() {
               <p className="section-index">
                 {(settings?.services_index || "Services").replace(/^\d+\s*\/\s*/, "")}
               </p>
-              <h1 className="hero-title mt-3">
-                {settings?.services_title || "Care in every detail."}
-              </h1>
+              {settings?.services_banner_url?.trim() ? (
+                <h2 className="hero-title mt-3">
+                  {settings?.services_title || "Care in every detail."}
+                </h2>
+              ) : (
+                <h1 className="hero-title mt-3">
+                  {settings?.services_title || "Care in every detail."}
+                </h1>
+              )}
             </div>
           </ScrollReveal>
           {settings?.services_description && (
@@ -90,6 +105,8 @@ export default async function ServicesPage() {
 
         <ServicesGridCards services={services} />
       </section>
+
+      {settings && <VisitStudioSection settings={settings} whatsappUrl={whatsappUrl} />}
     </PublicShell>
   );
 }

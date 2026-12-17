@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { getPublicSiteData } from "@/lib/cms";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getCentralBusinessInfo } from "@/lib/business-info";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
+import { PageHeroBanner } from "@/components/studio/PageHeroBanner";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { ServicesGridCards } from "@/components/studio/ServicesGridCards";
+import { VisitStudioSection } from "@/components/studio/VisitStudioSection";
 
 export const revalidate = 3600;
 
@@ -40,10 +44,15 @@ export const metadata: Metadata = {
 
 export default async function MalayalamServicesPage() {
   const site = await getPublicSiteData();
-  const { services } = site;
+  const { services, settings } = site;
+  const info = getCentralBusinessInfo(settings);
+  const whatsappUrl = buildWhatsAppUrl(
+    settings?.whatsapp_number,
+    `Hello ${info.businessName}, I would like to book a detailing consultation.`
+  );
 
   return (
-    <PublicShell site={site} initialLanguage="ml">
+    <PublicShell site={site} initialLanguage="ml" flushFooter={Boolean(settings)}>
       <JsonLd
         data={[
           buildWebPageSchema({
@@ -59,14 +68,21 @@ export default async function MalayalamServicesPage() {
           ]),
         ]}
       />
+      <PageHeroBanner imageUrl={settings?.services_banner_url} title="സേവനങ്ങൾ" />
       <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12" lang="ml">
         <div className="section-heading">
           <ScrollReveal direction="left">
             <div>
               <p className="section-index">സേവനങ്ങൾ</p>
-              <h1 className="hero-title mt-3 !text-[clamp(2rem,5.2vw,4.5rem)] !leading-[1.15]">
-                എല്ലാ വിശദാംശങ്ങളിലും കൃത്യതയും സംരക്ഷണവും.
-              </h1>
+              {settings?.services_banner_url?.trim() ? (
+                <h2 className="hero-title mt-3 !text-[clamp(2rem,5.2vw,4.5rem)] !leading-[1.15]">
+                  എല്ലാ വിശദാംശങ്ങളിലും കൃത്യതയും സംരക്ഷണവും.
+                </h2>
+              ) : (
+                <h1 className="hero-title mt-3 !text-[clamp(2rem,5.2vw,4.5rem)] !leading-[1.15]">
+                  എല്ലാ വിശദാംശങ്ങളിലും കൃത്യതയും സംരക്ഷണവും.
+                </h1>
+              )}
             </div>
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
@@ -78,6 +94,8 @@ export default async function MalayalamServicesPage() {
 
         <ServicesGridCards services={services} />
       </section>
+
+      {settings && <VisitStudioSection settings={settings} whatsappUrl={whatsappUrl} />}
     </PublicShell>
   );
 }

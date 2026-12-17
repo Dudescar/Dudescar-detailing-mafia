@@ -8,14 +8,12 @@ import type { GalleryCategory, GalleryItem, ServiceItem } from "@/types/cms";
 
 export function GalleryGrid({
   items,
-  categories,
   services,
 }: {
   items: GalleryItem[];
-  categories: GalleryCategory[];
+  categories?: GalleryCategory[];
   services: ServiceItem[];
 }) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
 
   const serviceMap = useMemo(
@@ -23,50 +21,15 @@ export function GalleryGrid({
     [services]
   );
 
-  const filtered = useMemo(() => {
-    if (selectedCategory === "all") return items;
-    return items.filter((item) => item.category_id === selectedCategory);
-  }, [items, selectedCategory]);
-
   return (
     <div>
-      {categories.length > 0 && (
-        <div className="mb-8 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={`min-h-10 rounded-lg px-4 text-xs font-semibold uppercase tracking-wider transition-colors ${
-              selectedCategory === "all"
-                ? "bg-[#bc1520] text-white"
-                : "bg-[#222326] text-stone-300 hover:bg-[#2c2d31] hover:text-white"
-            }`}
-          >
-            All ({items.length})
-          </button>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => setSelectedCategory(category.id)}
-              className={`min-h-10 rounded-lg px-4 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                selectedCategory === category.id
-                  ? "bg-[#bc1520] text-white"
-                  : "bg-[#222326] text-stone-300 hover:bg-[#2c2d31] hover:text-white"
-              }`}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {filtered.length === 0 ? (
-        <div className="rounded-xl border border-white/10 bg-[#222326] p-10 text-center text-sm text-stone-300">
-          No gallery items found in this category yet.
+      {items.length === 0 ? (
+        <div className="rounded-xl bg-[#222326] p-10 text-center text-sm text-stone-300">
+          No gallery items found yet.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item, index) => (
+          {items.map((item, index) => (
             <ScrollReveal
               key={item.id}
               variant="card"

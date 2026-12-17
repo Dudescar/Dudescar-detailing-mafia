@@ -27,7 +27,7 @@ function moveServices(rail: HTMLElement, direction: -1 | 1, reduceMotion: boolea
 
   rail.scrollTo({
     left: atEdge ? (direction === 1 ? 0 : end) : Math.min(end, Math.max(0, index * step)),
-    behavior: reduceMotion || atEdge ? "instant" : "smooth",
+    behavior: reduceMotion ? "instant" : "smooth",
   });
 }
 
@@ -96,14 +96,7 @@ export function ServiceCarousel({
 
   return (
     <div>
-      <div className="hidden md:mb-4 md:flex md:flex-wrap md:items-center md:justify-between md:gap-2">
-        <p
-          className={`text-sm ${
-            lightSurface ? "text-neutral-700" : "text-stone-300"
-          }`}
-        >
-          {services.length.toString().padStart(2, "0")} services
-        </p>
+      <div className="hidden md:mb-4 md:flex md:flex-wrap md:items-center md:justify-end md:gap-2">
         <div className="flex items-center gap-2">
           {([-1, 1] as const).map((direction) => (
             <button
@@ -139,7 +132,7 @@ export function ServiceCarousel({
             navigate(event.key === "ArrowLeft" ? -1 : 1);
           }
         }}
-        className="service-rail relative -mb-16 mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-3 pb-20 md:mx-0 md:px-0"
+        className="service-rail relative -mb-16 mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-3 pb-20 sm:gap-5 md:mx-0 md:px-0"
       >
         {services.map((service, index) => {
           const copy = getLocalizedServiceBoxText(service, language);

@@ -3,6 +3,7 @@ import { getPublicSiteData } from "@/lib/cms";
 import { getCentralBusinessInfo } from "@/lib/business-info";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
+import { PageHeroBanner } from "@/components/studio/PageHeroBanner";
 import { PublicShell } from "@/components/studio/PublicShell";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { GalleryGrid } from "@/components/studio/GalleryGrid";
@@ -58,6 +59,7 @@ export default async function GalleryPage() {
           ]),
         ]}
       />
+      <PageHeroBanner imageUrl={site.settings?.gallery_banner_url} title="Gallery" />
       <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
         <div className="section-heading">
           <ScrollReveal direction="left">
@@ -65,9 +67,15 @@ export default async function GalleryPage() {
               <p className="section-index">
                 {(site.settings?.gallery_index || "Gallery").replace(/^\d+\s*\/\s*/, "")}
               </p>
-              <h1 className="hero-title mt-3">
-                {site.settings?.gallery_title || "Inside the studio."}
-              </h1>
+              {site.settings?.gallery_banner_url?.trim() ? (
+                <h2 className="hero-title mt-3">
+                  {site.settings?.gallery_title || "Inside the studio."}
+                </h2>
+              ) : (
+                <h1 className="hero-title mt-3">
+                  {site.settings?.gallery_title || "Inside the studio."}
+                </h1>
+              )}
             </div>
           </ScrollReveal>
         </div>

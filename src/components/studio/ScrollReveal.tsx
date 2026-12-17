@@ -43,14 +43,7 @@ export function ScrollReveal({
   }, []);
 
   const hiddenClass =
-    direction === "left"
-      ? "-translate-x-[4.5rem] opacity-0"
-      : variant === "card"
-        ? "translate-y-12 opacity-0"
-        : "translate-y-10 opacity-0";
-
-  const animationName =
-    direction === "left" ? "reveal-from-left" : "reveal-from-bottom";
+    variant === "card" ? "translate-y-12 opacity-0" : "translate-y-10 opacity-0";
 
   return (
     <div
@@ -58,7 +51,8 @@ export function ScrollReveal({
       style={
         visible
           ? {
-              animation: `${animationName} 750ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+              animation:
+                "reveal-from-bottom 750ms cubic-bezier(0.22, 1, 0.36, 1) both",
               animationDelay: delay > 0 ? `${delay}s` : "0s",
             }
           : undefined

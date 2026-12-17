@@ -143,6 +143,23 @@ export function AboutSection({
  }
  />
  </div>
+ <div className="sm:col-span-2">
+ <MediaUploader
+ label="About Page Top Banner Image"
+ url={settings.about_banner_url || ""}
+ publicId={settings.about_banner_public_id || ""}
+ folder="banners"
+ maxDimension={1920}
+ onError={onError}
+ onChange={({ url, publicId }) =>
+ setSettings((prev) => ({
+ ...prev,
+ about_banner_url: url,
+ about_banner_public_id: publicId,
+ }))
+ }
+ />
+ </div>
  </div>
  </PanelCard>
 

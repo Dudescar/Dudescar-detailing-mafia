@@ -50,6 +50,11 @@ export interface SiteSettings {
   brands_description: string;
   gallery_index: string;
   gallery_title: string;
+  why_choose_index?: string;
+  why_choose_title?: string;
+  why_choose_image_url?: string;
+  why_choose_image_public_id?: string;
+  why_choose_image_alt?: string;
   testimonials_index: string;
   testimonials_title: string;
   testimonials_description: string;
@@ -59,6 +64,14 @@ export interface SiteSettings {
   contact_cta_text: string;
   contact_image_url: string;
   contact_image_public_id: string;
+  about_banner_url?: string;
+  about_banner_public_id?: string;
+  services_banner_url?: string;
+  services_banner_public_id?: string;
+  gallery_banner_url?: string;
+  gallery_banner_public_id?: string;
+  contact_banner_url?: string;
+  contact_banner_public_id?: string;
   updated_at?: string;
 }
 
@@ -207,6 +220,16 @@ export interface EnquiryItem {
   updated_at?: string;
 }
 
+export interface WhyChooseUsItem {
+  id: string;
+  title: string;
+  description: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface PublicSiteData {
   configured: boolean;
   dbError?: string | null;
@@ -219,4 +242,5 @@ export interface PublicSiteData {
   categories: GalleryCategory[];
   gallery: GalleryItem[];
   testimonials: TestimonialItem[];
+  whyChooseUs: WhyChooseUsItem[];
 }

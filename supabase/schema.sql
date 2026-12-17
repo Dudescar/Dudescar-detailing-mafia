@@ -66,6 +66,11 @@ create table if not exists public.site_settings (
   brands_description text not null default '',
   gallery_index text not null default 'Gallery',
   gallery_title text not null default 'Inside the studio.',
+  why_choose_index text not null default '',
+  why_choose_title text not null default '',
+  why_choose_image_url text not null default '',
+  why_choose_image_public_id text not null default '',
+  why_choose_image_alt text not null default '',
   testimonials_index text not null default '06 / Client Voices',
   testimonials_title text not null default 'Trusted by car enthusiasts.',
   testimonials_description text not null default '',
@@ -75,6 +80,14 @@ create table if not exists public.site_settings (
   contact_cta_text text not null default 'Book a consultation',
   contact_image_url text not null default '/studio-car.png',
   contact_image_public_id text not null default '',
+  about_banner_url text not null default '',
+  about_banner_public_id text not null default '',
+  services_banner_url text not null default '',
+  services_banner_public_id text not null default '',
+  gallery_banner_url text not null default '',
+  gallery_banner_public_id text not null default '',
+  contact_banner_url text not null default '',
+  contact_banner_public_id text not null default '',
   updated_at timestamptz not null default now()
 );
 
@@ -253,6 +266,17 @@ create table if not exists public.keepalive_pings (
   ping_count bigint not null default 0
 );
 
+-- 13. Why Choose Us accordion items (managed manually via Admin)
+create table if not exists public.why_choose_us_items (
+  id uuid primary key default gen_random_uuid(),
+  title text not null default '',
+  description text not null default '',
+  sort_order integer not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Indexes
 create index if not exists idx_studio_stats_order on public.studio_stats (sort_order);
 create index if not exists idx_services_active_order on public.services (is_active, sort_order);
@@ -266,6 +290,7 @@ create index if not exists idx_gallery_items_category on public.gallery_items (c
 create index if not exists idx_enquiries_created_at on public.enquiries (created_at desc);
 create index if not exists idx_enquiries_status on public.enquiries (status, created_at desc);
 create index if not exists idx_testimonials_approved_order on public.testimonials (is_approved, sort_order);
+create index if not exists idx_why_choose_us_active_order on public.why_choose_us_items (is_active, sort_order);
 
 -- Triggers
 drop trigger if exists trg_site_settings_updated_at on public.site_settings;
@@ -298,6 +323,9 @@ create trigger trg_enquiries_updated_at before update on public.enquiries for ea
 drop trigger if exists trg_testimonials_updated_at on public.testimonials;
 create trigger trg_testimonials_updated_at before update on public.testimonials for each row execute function public.set_updated_at();
 
+drop trigger if exists trg_why_choose_us_items_updated_at on public.why_choose_us_items;
+create trigger trg_why_choose_us_items_updated_at before update on public.why_choose_us_items for each row execute function public.set_updated_at();
+
 -- Row Level Security
 alter table public.site_settings enable row level security;
 alter table public.hero_content enable row level security;
@@ -311,6 +339,7 @@ alter table public.gallery_items enable row level security;
 alter table public.enquiries enable row level security;
 alter table public.testimonials enable row level security;
 alter table public.keepalive_pings enable row level security;
+alter table public.why_choose_us_items enable row level security;
 
 drop policy if exists "Public can read site_settings" on public.site_settings;
 drop policy if exists "Authenticated can manage site_settings" on public.site_settings;
@@ -373,6 +402,11 @@ create policy "Authenticated can manage testimonials" on public.testimonials for
 drop policy if exists "Authenticated can read keepalive_pings" on public.keepalive_pings;
 create policy "Authenticated can read keepalive_pings" on public.keepalive_pings for select to authenticated using (true);
 
+drop policy if exists "Public can read active why_choose_us_items" on public.why_choose_us_items;
+drop policy if exists "Authenticated can manage why_choose_us_items" on public.why_choose_us_items;
+create policy "Public can read active why_choose_us_items" on public.why_choose_us_items for select to anon using (is_active = true);
+create policy "Authenticated can manage why_choose_us_items" on public.why_choose_us_items for all to authenticated using (true) with check (true);
+
 -- Explicit Postgres table & schema grants (required for Supabase publishable/secret keys)
 grant usage on schema public to anon, authenticated, service_role;
 
@@ -386,7 +420,8 @@ grant select on
   public.brands,
   public.gallery_categories,
   public.gallery_items,
-  public.testimonials
+  public.testimonials,
+  public.why_choose_us_items
 to anon;
 
 grant insert on public.enquiries to anon;
