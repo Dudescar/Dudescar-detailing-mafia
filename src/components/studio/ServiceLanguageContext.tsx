@@ -240,7 +240,7 @@ export function getLocalizedServiceBoxText(
     }
 
     return {
-      tag: service.tag,
+      tag: service.tag ?? "",
       title: service.title,
       description: service.description,
       exploreLabel: "കൂടുതൽ അറിയുക",
@@ -250,7 +250,7 @@ export function getLocalizedServiceBoxText(
   }
 
   return {
-    tag: service.tag,
+    tag: service.tag ?? "",
     title: service.title,
     description: service.description,
     exploreLabel: "Explore treatment",

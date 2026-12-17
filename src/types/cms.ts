@@ -119,20 +119,32 @@ export interface ServiceFeature {
   sort_order: number;
 }
 
+export interface ServiceMediaItem {
+  url: string;
+  publicId: string;
+}
+
+export interface ServiceFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface ServiceItem {
   id: string;
   slug: string;
   number: string;
   title: string;
-  tag: string;
+  tag?: string;
   description: string;
   full_description: string;
-  benefits: string[];
-  starting_price: string;
+  benefits?: string[];
+  starting_price?: string;
   image_url: string;
   image_public_id: string;
-  seo_title: string;
-  seo_description: string;
+  gallery_images?: ServiceMediaItem[];
+  faqs?: ServiceFaqItem[];
+  seo_title?: string;
+  seo_description?: string;
   sort_order: number;
   is_active: boolean;
   updated_at?: string;
@@ -177,7 +189,7 @@ export interface GalleryItem {
   media_type: MediaType;
   media_public_id: string;
   service_id: string | null;
-  category_id: string | null;
+  category_id?: string | null;
   sort_order: number;
   is_active: boolean;
   show_on_home: boolean;

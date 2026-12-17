@@ -1,214 +1,237 @@
 "use client";
 
-import Link from "next/link";
-import { CheckCircle2, MessageCircle } from "lucide-react";
-import { Arrow } from "@/components/studio/StudioIcons";
+import { useState } from "react";
+import { X } from "lucide-react";
+import { PageHeroBanner } from "@/components/studio/PageHeroBanner";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { StudioImage } from "@/components/studio/StudioMedia";
+import { VisitStudioSection } from "@/components/studio/VisitStudioSection";
 import {
   getLocalizedServiceDetailText,
   useServiceLanguage,
 } from "@/components/studio/ServiceLanguageContext";
-import type { GalleryItem, ServiceFeature, ServiceItem } from "@/types/cms";
+import type {
+  GalleryItem,
+  ServiceFaqItem,
+  ServiceFeature,
+  ServiceItem,
+  SiteSettings,
+} from "@/types/cms";
 
 export function ServiceDetailContent({
   service,
-  features,
-  gallery,
+  settings,
+  features = [],
+  gallery = [],
   whatsappUrl,
 }: {
   service: ServiceItem;
-  features: ServiceFeature[];
-  gallery: GalleryItem[];
+  settings?: SiteSettings | null;
+  features?: ServiceFeature[];
+  gallery?: GalleryItem[];
   whatsappUrl: string | null;
 }) {
   const { language } = useServiceLanguage();
   const copy = getLocalizedServiceDetailText(service, features, language);
 
+  const serviceImages = [
+    ...(service.gallery_images ?? [])
+      .filter((img) => Boolean(img?.url?.trim()))
+      .map((img, idx) => ({
+        id: `svc-img-${idx}`,
+        url: img.url.trim(),
+        alt: `${copy.title} image ${idx + 1}`,
+      })),
+    ...gallery
+      .filter((item) => item.media_type !== "video" && Boolean(item.image_url?.trim()))
+      .map((item) => ({
+        id: item.id,
+        url: item.image_url,
+        alt: item.alt_text || item.caption || copy.title,
+      })),
+  ];
+
+  const firstImage = serviceImages[0] ?? null;
+  const otherImages = serviceImages.slice(1);
+
+  const faqs: ServiceFaqItem[] = (service.faqs ?? [])
+    .slice(0, 5)
+    .filter((f) => Boolean(f?.question?.trim()) && Boolean(f?.answer?.trim()));
+
+  const [lightboxImage, setLightboxImage] = useState<{
+    url: string;
+    alt: string;
+  } | null>(null);
+
+  const hasCoverBanner = Boolean(service.image_url?.trim());
+
   return (
-    <section
-      className="studio-shell min-w-0 overflow-x-clip pt-8 pb-8 md:pt-12"
-      lang={language}
-    >
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium text-stone-400">
-        <Link href="/" className="hover:text-white">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/services" className="hover:text-white">
-          Services
-        </Link>
-        <span>/</span>
-        <span className="truncate text-[#ff9297]">{copy.title}</span>
+    <div lang={language} className="bg-[#000000]">
+      <PageHeroBanner imageUrl={service.image_url} title={copy.title} />
+
+      {/* Full-width white background */}
+      <div className="w-full bg-white">
+        <section className="studio-shell min-w-0 overflow-x-clip py-10 md:py-14">
+          {/* Left: narrower, taller image | Right: text */}
+          <div
+            className={`grid gap-8 lg:items-center lg:gap-12 ${
+              firstImage ? "lg:grid-cols-[0.8fr_1.2fr]" : "lg:grid-cols-1"
+            }`}
+          >
+            {firstImage && (
+              <ScrollReveal variant="card" delay={0.04}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxImage({ url: firstImage.url, alt: firstImage.alt })
+                  }
+                  className="group block w-full overflow-hidden rounded-xl bg-neutral-100"
+                >
+                  <StudioImage
+                    src={firstImage.url}
+                    alt={firstImage.alt}
+                    className="aspect-[1] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    eager
+                  />
+                </button>
+              </ScrollReveal>
+            )}
+
+            <div className="min-w-0">
+              <ScrollReveal delay={0}>
+                {hasCoverBanner ? (
+                  <h2 className="display-title break-words !text-neutral-900">
+                    {copy.title}
+                  </h2>
+                ) : (
+                  <h1
+                    className={`hero-title break-words !text-neutral-900 ${
+                      language === "ml"
+                        ? "!text-[clamp(1.75rem,5.2vw,4.5rem)] !leading-[1.12]"
+                        : ""
+                    }`}
+                  >
+                    {copy.title}
+                  </h1>
+                )}
+              </ScrollReveal>
+
+              {service.description?.trim() && (
+                <ScrollReveal delay={0.08}>
+                  <p className="mt-4 text-base leading-7 font-medium text-neutral-900 sm:text-lg">
+                    {service.description}
+                  </p>
+                </ScrollReveal>
+              )}
+
+              {copy.fullDescription?.trim() &&
+                copy.fullDescription.trim() !== service.description?.trim() && (
+                  <ScrollReveal delay={0.14}>
+                    <p className="mt-4 text-sm leading-7 whitespace-pre-line text-neutral-600 sm:text-base">
+                      {copy.fullDescription}
+                    </p>
+                  </ScrollReveal>
+                )}
+            </div>
+          </div>
+
+          {/* Questions & Answers (all visible, no accordion) */}
+          {faqs.length > 0 && (
+            <div className="mt-14">
+              <ScrollReveal>
+                <p className="section-index">Questions &amp; Answers</p>
+              </ScrollReveal>
+              <div className="mt-5 space-y-6">
+                {faqs.map((faq, idx) => (
+                  <ScrollReveal
+                    key={idx}
+                    variant="card"
+                    delay={Math.min(idx, 5) * 0.06}
+                  >
+                    <div>
+                      <h3 className="text-base font-semibold tracking-[-0.02em] text-neutral-900 sm:text-lg">
+                        {faq.question}
+                      </h3>
+                      <p className="mt-2 text-sm leading-6 text-neutral-600 sm:text-base sm:leading-7">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </ScrollReveal>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Other Images */}
+          {otherImages.length > 0 && (
+            <div className="mt-14">
+              <ScrollReveal>
+                <p className="section-index">Gallery</p>
+              </ScrollReveal>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {otherImages.map((img, idx) => (
+                  <ScrollReveal
+                    key={img.id}
+                    variant="card"
+                    delay={Math.min(idx, 5) * 0.07}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({ url: img.url, alt: img.alt })
+                      }
+                      className="group block w-full overflow-hidden rounded-xl bg-neutral-100"
+                    >
+                      <StudioImage
+                        src={img.url}
+                        alt={img.alt}
+                        className="aspect-[1.45] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </button>
+                  </ScrollReveal>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-        <div className="min-w-0">
-          <ScrollReveal direction="left" delay={0}>
-            <p className="section-index">{copy.tag}</p>
-            <h1
-              className={`hero-title mt-3 break-words ${
-                language === "ml"
-                  ? "!text-[clamp(1.75rem,5.2vw,4.5rem)] !leading-[1.12]"
-                  : ""
-              }`}
+      {settings && (
+        <VisitStudioSection
+          settings={settings}
+          whatsappUrl={whatsappUrl}
+          surface="black"
+        />
+      )}
+
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-[#101113]"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxImage(null)}
+              aria-label="Close image preview"
+              className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-lg bg-black/75 text-white hover:bg-[#bc1520]"
             >
-              {copy.title}
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.12}>
-            <p className="mt-5 max-w-[54ch] text-base leading-7 text-stone-200">
-              {copy.fullDescription}
-            </p>
-
-            {service.starting_price && (
-              <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-lg border border-white/10 bg-[#222426] px-4 py-2.5 text-sm">
-                <span className="text-stone-400">{copy.startingFromLabel}</span>
-                <span className="font-semibold text-white">
-                  {service.starting_price}
-                </span>
-              </div>
-            )}
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.2}>
-            <div className="mt-7 flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-wrap sm:gap-3">
-              <Link
-                href={`/contact?service=${encodeURIComponent(service.slug)}`}
-                className={`studio-button min-w-0 overflow-hidden justify-center px-3 text-xs sm:flex-none sm:px-4 sm:text-sm ${
-                  whatsappUrl ? "flex-1" : "w-full sm:w-auto"
-                }`}
-              >
-                <span className="min-w-0 truncate">{copy.bookLabel}</span>
-                <Arrow className="size-3.5 shrink-0 sm:size-4" />
-              </Link>
-              {whatsappUrl && (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 text-xs font-semibold text-[#0b1f12] hover:opacity-90 sm:gap-2 sm:px-4 sm:text-sm"
-                >
-                  <MessageCircle className="size-3.5 shrink-0 fill-current sm:size-4" />
-                  <span className="sm:hidden">WhatsApp</span>
-                  <span className="hidden sm:inline">Ask on WhatsApp</span>
-                </a>
-              )}
-            </div>
-          </ScrollReveal>
-        </div>
-
-        <ScrollReveal variant="card" delay={0.12}>
-          <div className="min-w-0 aspect-[1.3] w-full overflow-hidden rounded-xl bg-[#222326]">
+              <X className="size-5" />
+            </button>
             <StudioImage
-              src={service.image_url}
-              alt={copy.title}
-              className="size-full object-cover"
+              src={lightboxImage.url}
+              alt={lightboxImage.alt}
+              className="max-h-[82dvh] w-full bg-white object-contain"
               eager
             />
           </div>
-        </ScrollReveal>
-      </div>
-
-      {copy.benefits.length > 0 && (
-        <div className="mt-12 rounded-xl bg-[#eeece8] p-6 text-[#222326] sm:p-8">
-          <ScrollReveal direction="left">
-            <p className="section-index light-index">
-              <span>{copy.benefitsHeadingPrefix}</span> {copy.benefitsHeadingRest}
-            </p>
-          </ScrollReveal>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.benefits.map((benefit, idx) => (
-              <ScrollReveal
-                key={idx}
-                variant="card"
-                delay={Math.min(idx, 5) * 0.06}
-                className="flex"
-              >
-                <li className="flex w-full min-w-0 items-start gap-2.5 rounded-lg bg-white/70 p-4 text-sm font-medium text-neutral-900">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#a81525]" />
-                  <span className="min-w-0 break-words">{benefit}</span>
-                </li>
-              </ScrollReveal>
-            ))}
-          </ul>
         </div>
       )}
-
-      {copy.features.length > 0 && (
-        <div className="mt-12">
-          <ScrollReveal direction="left">
-            <p className="section-index">
-              <span>{copy.featuresHeadingPrefix}</span> {copy.featuresHeadingRest}
-            </p>
-          </ScrollReveal>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.features.map((feat, idx) => (
-              <ScrollReveal
-                key={feat.id}
-                variant="card"
-                delay={Math.min(idx, 5) * 0.07}
-                className="flex"
-              >
-                <article className="w-full min-w-0 rounded-xl bg-[#222326] p-5">
-                  <span className="text-xs font-semibold text-[#ff9297]">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <h2 className="mt-2 break-words text-lg font-medium text-white">
-                    {feat.title}
-                  </h2>
-                  {feat.description && (
-                    <p className="mt-2 text-sm leading-6 text-stone-300">
-                      {feat.description}
-                    </p>
-                  )}
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {gallery.length > 0 && (
-        <div className="mt-12">
-          <ScrollReveal direction="left">
-            <p className="section-index">
-              <span>{copy.galleryHeadingPrefix}</span> {copy.galleryHeadingRest}
-            </p>
-          </ScrollReveal>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {gallery.map((item, idx) => (
-              <ScrollReveal
-                key={item.id}
-                variant="card"
-                delay={Math.min(idx, 5) * 0.07}
-                className="flex"
-              >
-                <figure className="w-full min-w-0 overflow-hidden rounded-xl bg-[#222326]">
-                  {item.media_type === "video" ? (
-                    <video
-                      src={item.image_url}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="aspect-[1.45] w-full object-cover"
-                    />
-                  ) : (
-                    <StudioImage
-                      src={item.image_url}
-                      alt={item.alt_text || item.caption}
-                      className="aspect-[1.45] w-full object-cover"
-                    />
-                  )}
-                  <figcaption className="p-4 text-sm text-stone-200">
-                    {item.caption}
-                  </figcaption>
-                </figure>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }

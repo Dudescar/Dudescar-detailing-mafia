@@ -95,7 +95,13 @@ export default async function MalayalamServicesPage() {
         <ServicesGridCards services={services} />
       </section>
 
-      {settings && <VisitStudioSection settings={settings} whatsappUrl={whatsappUrl} />}
+      {settings && (
+        <VisitStudioSection
+          settings={settings}
+          whatsappUrl={whatsappUrl}
+          surface="black"
+        />
+      )}
     </PublicShell>
   );
 }
