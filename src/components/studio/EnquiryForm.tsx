@@ -233,7 +233,7 @@ export function EnquiryForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-white/10 bg-[#1e1f21] p-5 sm:p-8"
+      className="rounded-2xl bg-[#1e1f21] p-5 sm:p-8"
     >
       {/* Progress indicator */}
       <div className="mb-8">

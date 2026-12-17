@@ -7,11 +7,13 @@ export function ScrollReveal({
   className = "",
   delay = 0,
   variant = "section",
+  direction = "up",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   variant?: "section" | "card";
+  direction?: "up" | "left";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -20,63 +22,48 @@ export function ScrollReveal({
     const node = ref.current;
     if (!node) return;
 
-    let revealed = false;
-    let raf1 = 0;
-    let raf2 = 0;
-
-    const trigger = () => {
-      if (revealed) return;
-      revealed = true;
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => setVisible(true));
-      });
-    };
-
-    const checkRect = () => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.88 && rect.bottom > 0) {
-        trigger();
-      }
-    };
-
-    checkRect();
-
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          trigger();
-          observer.disconnect();
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setVisible(true);
+        } else {
+          setVisible(false);
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -12% 0px" }
+      { threshold: 0.05, rootMargin: "0px" }
     );
 
     observer.observe(node);
-    window.addEventListener("scroll", checkRect, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
       observer.disconnect();
-      window.removeEventListener("scroll", checkRect);
     };
   }, []);
 
-  const hiddenTransform =
-    variant === "card"
-      ? "translate-y-10 scale-[0.93] opacity-0"
-      : "translate-y-5 scale-[0.985] opacity-0";
+  const hiddenClass =
+    direction === "left"
+      ? "-translate-x-[4.5rem] opacity-0"
+      : variant === "card"
+        ? "translate-y-12 opacity-0"
+        : "translate-y-10 opacity-0";
+
+  const animationName =
+    direction === "left" ? "reveal-from-left" : "reveal-from-bottom";
 
   return (
     <div
       ref={ref}
-      style={{
-        willChange: "transform, opacity",
-        ...(delay > 0 ? { transitionDelay: `${delay}s` } : {}),
-      }}
-      className={`transform-gpu transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        visible ? "translate-y-0 scale-100 opacity-100" : hiddenTransform
-      } ${className}`}
+      style={
+        visible
+          ? {
+              animation: `${animationName} 750ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+              animationDelay: delay > 0 ? `${delay}s` : "0s",
+            }
+          : undefined
+      }
+      className={`${visible ? "" : hiddenClass} ${className}`}
     >
       {children}
     </div>

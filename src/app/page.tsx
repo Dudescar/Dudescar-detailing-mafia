@@ -53,12 +53,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function SectionIndex({ number, children }: { number: string; children: string }) {
-  return (
-    <p className="section-index">
-      <span>{number} /</span> {children}
-    </p>
-  );
+function stripLeadingIndex(text?: string | null) {
+  return (text ?? "").replace(/^\d+\s*\/\s*/, "");
+}
+
+function SectionIndex({ children }: { number?: string; children: string }) {
+  return <p className="section-index">{stripLeadingIndex(children)}</p>;
 }
 
 function SplitLabel({
@@ -68,7 +68,7 @@ function SplitLabel({
   text?: string | null;
   light?: boolean;
 }) {
-  const safe = text ?? "";
+  const safe = stripLeadingIndex(text);
   if (!safe) return null;
   const slashIndex = safe.indexOf("/");
   if (slashIndex === -1) {
@@ -104,9 +104,7 @@ export default async function HomePage() {
       <PublicShell site={site}>
         <section className="studio-shell py-20">
           <div className="rounded-2xl border border-white/10 bg-[#1e1f21] p-8 sm:p-12">
-            <p className="section-index">
-              <span>01 /</span> Setup Required
-            </p>
+            <p className="section-index">Setup Required</p>
             <h1 className="display-title mt-4">
               {dbError
                 ? "Database permissions or schema incomplete."
@@ -195,44 +193,10 @@ export default async function HomePage() {
                   href={hero.cta_href || "/services"}
                   className="studio-button hero-enter-delay-2 mt-5 w-fit self-start !min-h-[38px] px-3.5 py-2 text-xs sm:mt-6 sm:!min-h-[46px] sm:px-4 sm:text-sm"
                 >
-                  {hero.cta_text} <Arrow className="size-4" />
+                  {hero.cta_text}
                 </Link>
               )}
             </div>
-
-            {(hero.highlight_title || hero.highlight_description) && (
-              <aside className="hero-note hero-enter-delay-3">
-                <div className="flex items-center justify-between gap-4">
-                  <SplitLabel text={hero.highlight_index || "01 / Studio highlight"} />
-                  <span
-                    className="size-2 shrink-0 rounded-full bg-[#ff6972]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h2 className="mt-5 text-2xl leading-tight tracking-[-0.04em]">
-                  {hero.highlight_title}
-                </h2>
-                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3">
-                  <p className="text-sm leading-5 text-stone-200">
-                    {hero.highlight_description}
-                  </p>
-                  {hero.highlight_image_url && (
-                    <StudioImage
-                      src={hero.highlight_image_url}
-                      alt=""
-                      className="size-20 rounded-md object-cover"
-                    />
-                  )}
-                </div>
-                <Link
-                  href={hero.highlight_cta_href || "/contact"}
-                  className="mt-3 flex min-h-11 items-center justify-between gap-4 rounded-md bg-[#2e2f32] px-3 text-sm font-medium transition-colors hover:bg-[#404145]"
-                >
-                  {hero.highlight_cta_text || "Talk to the studio"}{" "}
-                  <Arrow className="size-4 shrink-0 text-[#ff9297]" />
-                </Link>
-              </aside>
-            )}
           </div>
 
           {stats.length > 0 && (
@@ -276,24 +240,19 @@ export default async function HomePage() {
       >
         <div className="studio-shell">
           <ScrollReveal>
-            <div className="section-heading">
-              <div>
+            <div className="section-heading !flex-nowrap items-end justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <p className="section-index light-index">
-                  <span>02 /</span> {settings?.services_index || "Services"}
+                  {stripLeadingIndex(settings?.services_index) || "Services"}
                 </p>
                 <h2 id="services-title" className="display-title mt-3">
                   {settings?.services_title || "Care in every detail."}
                 </h2>
               </div>
-              <div className="flex flex-col items-start gap-2 sm:items-end">
-                {settings?.services_description && (
-                  <p className="max-w-[34ch] text-sm leading-6 text-neutral-700 sm:text-right">
-                    {settings.services_description}
-                  </p>
-                )}
+              <div className="hidden shrink-0 flex-col items-end gap-2 md:flex">
                 <Link
                   href="/services"
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#a81525] hover:text-[#222326]"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#a81525] hover:text-[#222326]"
                 >
                   View all services <Arrow className="size-4" />
                 </Link>
@@ -301,24 +260,36 @@ export default async function HomePage() {
             </div>
           </ScrollReveal>
           <ServiceCarousel services={services} lightSurface />
+          <div className="mt-6 md:hidden">
+            <Link
+              href="/services"
+              className="studio-button w-full justify-center"
+            >
+              View all services
+            </Link>
+          </div>
         </div>
       </section>
 
       {settings && (
         <section
           id="about-us"
-          className="studio-shell studio-section"
+          className="studio-shell studio-section overflow-x-clip"
           aria-labelledby="about-title"
         >
-          <ScrollReveal>
-            <div className="grid gap-2 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-              <div>
+          <div className="grid gap-2 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+            <div>
+              <ScrollReveal direction="left" delay={0}>
                 <SectionIndex number="03">
                   {settings.about_index || "The CAR CARE standard"}
                 </SectionIndex>
+              </ScrollReveal>
+              <ScrollReveal direction="left" delay={0.08}>
                 <h2 id="about-title" className="display-title mt-3 mb-6 md:mb-8">
                   {settings.about_title}
                 </h2>
+              </ScrollReveal>
+              <ScrollReveal variant="card" delay={0.14}>
                 <div className="aspect-[1.65] overflow-hidden rounded-xl bg-[#252627]">
                   <StudioImage
                     src={settings.about_image_url}
@@ -326,15 +297,23 @@ export default async function HomePage() {
                     className="size-full object-cover object-[center_42%]"
                   />
                 </div>
-              </div>
-              <div className="relative rounded-xl bg-[#252629] p-5 sm:p-8 lg:-ml-10 lg:mb-5">
+              </ScrollReveal>
+            </div>
+            <div className="relative rounded-xl bg-[#252629] p-5 sm:p-8">
+              <ScrollReveal delay={0.08}>
                 <SplitLabel text={settings.about_since_label} />
+              </ScrollReveal>
+              <ScrollReveal delay={0.16}>
                 <h3 className="mt-5 max-w-[18ch] text-3xl leading-tight tracking-[-0.05em] sm:text-4xl">
                   {settings.about_heading}
                 </h3>
+              </ScrollReveal>
+              <ScrollReveal delay={0.24}>
                 <p className="mt-4 max-w-[52ch] text-sm leading-6 text-stone-200">
                   {settings.about_description}
                 </p>
+              </ScrollReveal>
+              <ScrollReveal delay={0.32}>
                 <div className="mt-4 flex flex-wrap gap-4">
                   <Link
                     href="/about"
@@ -350,9 +329,9 @@ export default async function HomePage() {
                     Explore gallery <Arrow className="size-4" />
                   </Link>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
-          </ScrollReveal>
+          </div>
 
           {processSteps.length > 0 && (
             <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -382,7 +361,7 @@ export default async function HomePage() {
 
       {brands.length > 0 && (
         <BrandsMarquee
-          indexLabel={settings?.brands_index || "04 / All makes welcome"}
+          indexLabel={stripLeadingIndex(settings?.brands_index) || "All makes welcome"}
           title={settings?.brands_title || "We care for all brands."}
           description={
             settings?.brands_description ||
@@ -394,18 +373,18 @@ export default async function HomePage() {
 
       {(() => {
         const featured = gallery.filter((g) => g.show_on_home);
-        const homePool = (featured.length > 0 ? featured : gallery).slice(0, 3);
+        const homePool = [
+          ...featured,
+          ...gallery.filter((g) => !g.show_on_home),
+        ].slice(0, 3);
         if (homePool.length === 0) return null;
 
-        const videoItem = homePool.find((g) => g.media_type === "video");
         const imageItems = homePool.filter((g) => g.media_type !== "video");
         const leftItem = imageItems[0] ?? homePool[0];
+        const remaining = homePool.filter((g) => g.id !== leftItem.id);
         const rightTopItem =
-          imageItems[1] ?? (homePool[1]?.id !== leftItem.id ? homePool[1] : undefined);
-        const rightBottomItem =
-          videoItem && videoItem.id !== leftItem.id
-            ? videoItem
-            : imageItems[2];
+          remaining.find((g) => g.media_type !== "video") ?? remaining[0];
+        const rightBottomItem = remaining.find((g) => g.id !== rightTopItem?.id);
 
         const renderMedia = (item: (typeof homePool)[number], aspectClass: string) =>
           item.media_type === "video" ? (
@@ -443,67 +422,73 @@ export default async function HomePage() {
               </div>
             </ScrollReveal>
 
-            <div className="grid gap-3 md:grid-cols-[1.45fr_1fr] md:items-center">
-              {/* Left large featured showcase centered relative to right column */}
-              <ScrollReveal variant="card" delay={0}>
+            <div className="grid gap-3 md:grid-cols-[1.45fr_1fr] md:items-stretch">
+              {/* Left large featured showcase */}
+              <ScrollReveal variant="card" delay={0} className="h-full">
                 <Link
                   href="/gallery"
-                  className="card-pop group block overflow-hidden rounded-xl bg-[#222326]"
+                  className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                 >
-                  <div className="overflow-hidden">
-                    {renderMedia(leftItem, "aspect-[1.55]")}
+                  <div className="h-full overflow-hidden">
+                    {renderMedia(leftItem, "aspect-[1.55] md:h-full")}
                   </div>
-                  <div className="flex justify-between gap-4 p-4 text-sm text-stone-200">
-                    <span className="group-hover:text-white">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-4 text-sm text-stone-100">
+                    <span className="font-medium group-hover:text-white">
                       {leftItem.caption}
                     </span>
-                    <span className="text-[#ff9297]">01</span>
+                    <span className="shrink-0 font-semibold text-[#ff9297]">01</span>
                   </div>
                 </Link>
               </ScrollReveal>
 
-              {/* Right column: 2nd & 3rd side-by-side on mobile, stacked vertically on tablet/desktop */}
+              {/* Right column: 2nd & 3rd side-by-side on mobile, stacked vertically matching left height on tablet/desktop */}
               {(rightTopItem || rightBottomItem) && (
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-3">
+                <div
+                  className={`grid grid-cols-2 gap-3 md:h-full md:grid-cols-1 md:gap-3 ${
+                    rightTopItem && rightBottomItem
+                      ? "md:grid-rows-2"
+                      : "md:grid-rows-1"
+                  }`}
+                >
                   {rightTopItem && (
-                    <ScrollReveal variant="card" delay={0.1}>
+                    <ScrollReveal variant="card" delay={0.1} className="h-full">
                       <Link
                         href="/gallery"
-                        className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
+                        className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                       >
-                        <div className="overflow-hidden">
+                        <div className="h-full overflow-hidden">
                           {renderMedia(
                             rightTopItem,
-                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
+                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-auto md:h-full"
                           )}
                         </div>
-                        <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
-                          <span className="line-clamp-1 group-hover:text-white">
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-10 pb-3 text-xs text-stone-100 sm:gap-4 sm:px-4 sm:pb-4 sm:text-sm">
+                          <span className="line-clamp-1 font-medium group-hover:text-white">
                             {rightTopItem.caption}
                           </span>
-                          <span className="shrink-0 text-[#ff9297]">02</span>
+                          <span className="shrink-0 font-semibold text-[#ff9297]">02</span>
                         </div>
                       </Link>
                     </ScrollReveal>
                   )}
 
                   {rightBottomItem && (
-                    <ScrollReveal variant="card" delay={0.2}>
+                    <ScrollReveal variant="card" delay={0.2} className="h-full">
                       <Link
                         href="/gallery"
-                        className="card-pop group flex h-full flex-col overflow-hidden rounded-xl bg-[#222326]"
+                        className="card-pop group relative block h-full overflow-hidden rounded-xl bg-[#222326]"
                       >
-                        <div className="overflow-hidden">
+                        <div className="h-full overflow-hidden">
                           {renderMedia(
                             rightBottomItem,
-                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-[1.9]"
+                            "aspect-[1.35] sm:aspect-[1.55] md:aspect-auto md:h-full"
                           )}
                         </div>
-                        <div className="flex grow items-center justify-between gap-2 p-3 text-xs text-stone-200 sm:gap-4 sm:p-4 sm:text-sm">
-                          <span className="line-clamp-1 group-hover:text-white">
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-10 pb-3 text-xs text-stone-100 sm:gap-4 sm:px-4 sm:pb-4 sm:text-sm">
+                          <span className="line-clamp-1 font-medium group-hover:text-white">
                             {rightBottomItem.caption}
                           </span>
-                          <span className="shrink-0 text-[#ff9297]">
+                          <span className="shrink-0 font-semibold text-[#ff9297]">
                             {rightTopItem ? "03" : "02"}
                           </span>
                         </div>
@@ -525,10 +510,10 @@ export default async function HomePage() {
         >
           <ScrollReveal>
             <div className="studio-shell">
-              <div className="grid overflow-hidden rounded-xl bg-[#bc1520] sm:grid-cols-[1.3fr_1fr]">
+              <div className="grid overflow-hidden rounded-xl bg-[#bc1520] sm:grid-cols-2">
                 <div className="p-6 text-center sm:p-9 sm:text-left lg:p-12">
                   <p className="section-index !text-white">
-                    {settings.contact_index || "06 / Visit the studio"}
+                    {stripLeadingIndex(settings.contact_index) || "Visit the studio"}
                   </p>
                   <h2
                     id="contact-title"
@@ -585,12 +570,8 @@ export default async function HomePage() {
 
       {/* Customer Feedback immediately above the footer */}
       <TestimonialsSection
-        indexLabel={settings?.testimonials_index || "06 / Client Voices"}
+        indexLabel={stripLeadingIndex(settings?.testimonials_index) || "Client Voices"}
         title={settings?.testimonials_title || "Trusted by car enthusiasts."}
-        description={
-          settings?.testimonials_description ||
-          "Verified reflections from vehicle owners who trust our studio."
-        }
         testimonials={testimonials}
         lightSurface
       />

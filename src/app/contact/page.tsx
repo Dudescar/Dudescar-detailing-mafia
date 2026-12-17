@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Mail, Clock, MessageCircle, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { getPublicSiteData } from "@/lib/cms";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
 import { buildTelHref, getCentralBusinessInfo } from "@/lib/business-info";
@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { EnquiryForm } from "@/components/studio/EnquiryForm";
 
 export const revalidate = 3600;
@@ -116,21 +117,26 @@ export default async function ContactPage({
           ]),
         ]}
       />
-      <section className="studio-shell pt-8 pb-8 md:pt-12">
-        <p className="section-index">
-          <span>01 /</span> Book &amp; Contact
-        </p>
-        <h1 className="hero-title mt-3">
-          Reserve your studio bay.
-        </h1>
-        <p className="mt-4 max-w-[54ch] text-base leading-6 text-stone-300">
-          Tell us about your car and the protection or detailing treatments you are
-          interested in. Once submitted, your enquiry is saved and ready to share
-          directly via WhatsApp.
-        </p>
+      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
+        <ScrollReveal direction="left" delay={0}>
+          <p className="section-index">Book &amp; Contact</p>
+        </ScrollReveal>
+        <ScrollReveal direction="left" delay={0.08}>
+          <h1 className="hero-title mt-3">
+            Reserve your studio bay.
+          </h1>
+        </ScrollReveal>
+        <ScrollReveal delay={0.16}>
+          <p className="mt-4 max-w-[54ch] text-base leading-6 text-stone-300">
+            Tell us about your car and the protection or detailing treatments you are
+            interested in. Once submitted, your enquiry is saved and ready to share
+            directly via WhatsApp.
+          </p>
+        </ScrollReveal>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:items-start">
-          <aside className="order-2 space-y-5 rounded-2xl border border-white/10 bg-[#1e1f21] p-5 sm:p-6 lg:order-1">
+          <ScrollReveal variant="card" delay={0.1} className="order-2 lg:order-1">
+            <aside className="space-y-5 rounded-2xl bg-[#1e1f21] p-5 sm:p-6">
             <div>
               <h2 className="text-lg font-medium text-white">{businessName}</h2>
               <div className="mt-4 space-y-3.5 text-sm text-stone-300">
@@ -188,33 +194,6 @@ export default async function ContactPage({
               </div>
             </div>
 
-            {mapsEmbedUrl && (
-              <div className="space-y-2.5 pt-1">
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#151618]">
-                  <iframe
-                    src={mapsEmbedUrl}
-                    title={`${businessName} Google Maps location`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="size-full border-0"
-                    allowFullScreen
-                  />
-                </div>
-                {mapsLink && (
-                  <a
-                    href={mapsLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#151618] px-4 text-xs font-semibold text-white transition-colors hover:border-[#bc1520] hover:bg-[#bc1520] sm:text-sm"
-                  >
-                    <MapPin className="size-4 text-[#ff9297]" />
-                    Open Location in Google Maps
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                )}
-              </div>
-            )}
-
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
@@ -226,15 +205,31 @@ export default async function ContactPage({
                 Chat directly on WhatsApp
               </a>
             )}
-          </aside>
+            </aside>
+          </ScrollReveal>
 
-          <div className="order-1 lg:order-2">
+          <ScrollReveal variant="card" delay={0.18} className="order-1 lg:order-2">
             <EnquiryForm
               services={services}
               initialServiceSlug={params.service}
             />
-          </div>
+          </ScrollReveal>
         </div>
+
+        {mapsEmbedUrl && (
+          <ScrollReveal variant="card" delay={0.12}>
+            <div className="mt-8 h-[300px] w-full overflow-hidden rounded-2xl bg-[#151618] sm:h-[380px] lg:h-[420px]">
+              <iframe
+                src={mapsEmbedUrl}
+                title={`${businessName} Google Maps location`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="size-full border-0"
+                allowFullScreen
+              />
+            </div>
+          </ScrollReveal>
+        )}
       </section>
     </PublicShell>
   );

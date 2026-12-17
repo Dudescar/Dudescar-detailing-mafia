@@ -4,6 +4,7 @@ import { getCentralBusinessInfo } from "@/lib/business-info";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { GalleryGrid } from "@/components/studio/GalleryGrid";
 
 export const revalidate = 3600;
@@ -57,16 +58,18 @@ export default async function GalleryPage() {
           ]),
         ]}
       />
-      <section className="studio-shell pt-8 pb-8 md:pt-12">
+      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
         <div className="section-heading">
-          <div>
-            <p className="section-index">
-              <span>01 /</span> {site.settings?.gallery_index || "Gallery"}
-            </p>
-            <h1 className="hero-title mt-3">
-              {site.settings?.gallery_title || "Inside the studio."}
-            </h1>
-          </div>
+          <ScrollReveal direction="left">
+            <div>
+              <p className="section-index">
+                {(site.settings?.gallery_index || "Gallery").replace(/^\d+\s*\/\s*/, "")}
+              </p>
+              <h1 className="hero-title mt-3">
+                {site.settings?.gallery_title || "Inside the studio."}
+              </h1>
+            </div>
+          </ScrollReveal>
         </div>
 
         <GalleryGrid

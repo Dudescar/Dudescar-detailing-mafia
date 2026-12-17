@@ -30,7 +30,7 @@ function SplitIndexLabel({
   text?: string | null;
   light?: boolean;
 }) {
-  const safe = text ?? "";
+  const safe = (text ?? "").replace(/^\d+\s*\/\s*/, "");
   const slashIndex = safe.indexOf("/");
   if (slashIndex === -1) {
     return (

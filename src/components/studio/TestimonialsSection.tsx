@@ -13,14 +13,14 @@ export function TestimonialsSection({
   title,
   description,
   testimonials,
-  showViewAll = true,
+  showViewAll = false,
   swipeOnMobile = true,
   lightSurface = false,
   asH1 = false,
 }: {
   indexLabel: string;
   title: string;
-  description: string;
+  description?: string;
   testimonials: TestimonialItem[];
   showViewAll?: boolean;
   swipeOnMobile?: boolean;
@@ -29,55 +29,60 @@ export function TestimonialsSection({
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [cardsRevealed, setCardsRevealed] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const node = listRef.current;
     if (!node) return;
 
-    let revealed = false;
-    let raf1 = 0;
-    let raf2 = 0;
-
-    const trigger = () => {
-      if (revealed) return;
-      revealed = true;
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => setCardsRevealed(true));
-      });
-    };
-
-    const checkRect = () => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.88 && rect.bottom > 0) {
-        trigger();
-      }
-    };
-
-    checkRect();
-
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          trigger();
-          observer.disconnect();
-        }
+        const entry = entries[0];
+        if (!entry) return;
+        setCardsRevealed(entry.isIntersecting);
       },
-      { threshold: 0.01, rootMargin: "0px 0px -12% 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -10% 0px" }
     );
 
     observer.observe(node);
-    window.addEventListener("scroll", checkRect, { passive: true });
     return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
       observer.disconnect();
-      window.removeEventListener("scroll", checkRect);
     };
   }, []);
 
+  useEffect(() => {
+    if (!cardsRevealed || !swipeOnMobile || paused || testimonials.length < 2) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      const track = listRef.current;
+      if (!track || document.hidden || track.matches(":focus-within")) return;
+      if (track.scrollWidth <= track.clientWidth + 4) return;
+
+      const first = track.children[0] as HTMLElement | undefined;
+      const second = track.children[1] as HTMLElement | undefined;
+      if (!first || !second) return;
+
+      const step = second.offsetLeft - first.offsetLeft;
+      if (step <= 0) return;
+
+      const end = track.scrollWidth - track.clientWidth;
+      const atEnd = track.scrollLeft >= end - 4;
+      const nextIndex = Math.floor((track.scrollLeft + 4) / step) + 1;
+
+      track.scrollTo({
+        left: atEnd ? 0 : Math.min(end, nextIndex * step),
+        behavior: atEnd ? "instant" : "smooth",
+      });
+    }, 3500);
+
+    return () => window.clearInterval(timer);
+  }, [cardsRevealed, swipeOnMobile, paused, testimonials.length]);
+
   if (testimonials.length === 0) return null;
 
-  const safeIndex = indexLabel ?? "";
+  const safeIndex = (indexLabel ?? "").replace(/^\d+\s*\/\s*/, "");
   const slashIndex = safeIndex.indexOf("/");
   const prefix =
     slashIndex === -1 ? safeIndex : safeIndex.slice(0, slashIndex + 1);
@@ -85,8 +90,8 @@ export function TestimonialsSection({
 
   const content = (
     <>
-      <ScrollReveal>
-        <div className="section-heading">
+      <div className="section-heading">
+        <ScrollReveal direction="left">
           <div>
             <p className={`section-index ${lightSurface ? "light-index" : ""}`}>
               <span>{prefix}</span>
@@ -102,6 +107,8 @@ export function TestimonialsSection({
               </h2>
             )}
           </div>
+        </ScrollReveal>
+        <ScrollReveal delay={0.1}>
           <div className="flex flex-col items-start gap-2 sm:items-end">
             {description && (
               <p
@@ -115,7 +122,7 @@ export function TestimonialsSection({
             {showViewAll && (
               <Link
                 href="/testimonials"
-                className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold ${
+                className={`hidden min-h-10 items-center gap-1.5 text-sm font-semibold md:inline-flex ${
                   lightSurface
                     ? "text-[#a81525] hover:text-[#222326]"
                     : "text-[#ff9297] hover:text-white"
@@ -125,8 +132,8 @@ export function TestimonialsSection({
               </Link>
             )}
           </div>
-        </div>
-      </ScrollReveal>
+        </ScrollReveal>
+      </div>
 
       {swipeOnMobile && testimonials.length > 1 && (
         <p
@@ -140,6 +147,7 @@ export function TestimonialsSection({
 
       <div
         ref={listRef}
+        onTouchStart={() => setPaused(true)}
         className={
           swipeOnMobile
             ? "service-rail mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-1 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3"
@@ -149,15 +157,17 @@ export function TestimonialsSection({
         {testimonials.map((item, index) => (
           <div
             key={item.id}
-            style={{
-              transitionDelay: cardsRevealed
-                ? `${Math.min(index, 8) * 110}ms`
-                : "0ms",
-            }}
-            className={`flex transform-gpu transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            style={
               cardsRevealed
-                ? "translate-y-0 scale-100 opacity-100"
-                : "translate-y-7 scale-[0.94] opacity-0"
+                ? {
+                    animation:
+                      "service-card-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                    animationDelay: `${Math.min(index, 8) * 140}ms`,
+                  }
+                : undefined
+            }
+            className={`flex ${
+              cardsRevealed ? "" : "translate-y-[4.5rem] opacity-0"
             } ${
               swipeOnMobile
                 ? "w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center md:w-auto md:snap-align-none"
@@ -220,7 +230,7 @@ export function TestimonialsSection({
     return (
       <section
         id="testimonials"
-        className="w-full border-t border-black/10 bg-[#eeece8] py-8 text-[#222326] sm:py-12"
+        className="w-full overflow-x-clip border-t border-black/10 bg-[#eeece8] py-8 text-[#222326] sm:py-12"
         aria-labelledby="testimonials-title"
       >
         <div className="studio-shell">{content}</div>
@@ -231,7 +241,7 @@ export function TestimonialsSection({
   return (
     <section
       id="testimonials"
-      className="studio-shell studio-section"
+      className="studio-shell studio-section overflow-x-clip"
       aria-labelledby="testimonials-title"
     >
       {content}

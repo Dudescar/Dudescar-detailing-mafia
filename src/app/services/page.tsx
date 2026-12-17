@@ -4,6 +4,7 @@ import { getCentralBusinessInfo } from "@/lib/business-info";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { ServicesGridCards } from "@/components/studio/ServicesGridCards";
 
 export const revalidate = 3600;
@@ -66,20 +67,24 @@ export default async function ServicesPage() {
           ]),
         ]}
       />
-      <section className="studio-shell pt-8 pb-8 md:pt-12">
+      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
         <div className="section-heading">
-          <div>
-            <p className="section-index">
-              <span>01 /</span> {settings?.services_index || "Services"}
-            </p>
-            <h1 className="hero-title mt-3">
-              {settings?.services_title || "Care in every detail."}
-            </h1>
-          </div>
+          <ScrollReveal direction="left">
+            <div>
+              <p className="section-index">
+                {(settings?.services_index || "Services").replace(/^\d+\s*\/\s*/, "")}
+              </p>
+              <h1 className="hero-title mt-3">
+                {settings?.services_title || "Care in every detail."}
+              </h1>
+            </div>
+          </ScrollReveal>
           {settings?.services_description && (
-            <p className="max-w-[38ch] text-sm leading-6 text-stone-300">
-              {settings.services_description}
-            </p>
+            <ScrollReveal delay={0.1}>
+              <p className="max-w-[38ch] text-sm leading-6 text-stone-300">
+                {settings.services_description}
+              </p>
+            </ScrollReveal>
           )}
         </div>
 

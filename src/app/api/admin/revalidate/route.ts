@@ -14,7 +14,6 @@ export async function POST() {
   revalidatePath("/about");
   revalidatePath("/services");
   revalidatePath("/gallery");
-  revalidatePath("/testimonials");
   revalidatePath("/contact");
 
   return NextResponse.json({ ok: true, revalidatedAt: new Date().toISOString() });
