@@ -73,12 +73,19 @@ export function StatCounter({ value }: { value: string }) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.intersectionRatio >= 0.25) {
           startAnimation();
-          observer.disconnect();
+        } else if (!entry.isIntersecting) {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          hasAnimated.current = false;
         }
       },
-      { threshold: 0.25 }
+      { threshold: [0, 0.25] }
     );
 
     observer.observe(node);

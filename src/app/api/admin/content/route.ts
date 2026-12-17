@@ -26,7 +26,6 @@ function refreshPublicCache() {
   revalidatePath("/services");
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/gallery");
-  revalidatePath("/testimonials");
   revalidatePath("/contact");
   revalidatePath("/sitemap.xml");
 }

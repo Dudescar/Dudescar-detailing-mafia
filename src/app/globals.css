@@ -329,7 +329,7 @@
 
   .hero-shell .hero-photo {
     border-radius: 0.75rem;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 9 / 13;
   }
 
   .hero-shell .hero-photo > * {
@@ -425,17 +425,71 @@ html:has(.menu-drawer[open]) {
   overflow: hidden;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .menu-drawer[open] {
-    animation: menu-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
+.menu-drawer[open] {
+  animation: menu-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.menu-drawer[open] {
-  animation: menu-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.menu-drawer[open]::backdrop {
+  animation: menu-backdrop-in 300ms ease both;
+}
+
+.menu-drawer[data-closing="true"] {
+  animation: menu-exit 280ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.menu-drawer[data-closing="true"]::backdrop {
+  animation: menu-backdrop-out 280ms ease both;
 }
 
 @keyframes menu-enter {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from { transform: translateX(100%); opacity: 0.7; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes menu-exit {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0.7; }
+}
+
+@keyframes menu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menu-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes service-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4.5rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reveal-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-4.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reveal-from-bottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2.5rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }

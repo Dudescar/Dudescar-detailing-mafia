@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { EnquiryForm } from "@/components/studio/EnquiryForm";
 
 export const revalidate = 3600;
@@ -116,21 +117,26 @@ export default async function ContactPage({
           ]),
         ]}
       />
-      <section className="studio-shell pt-8 pb-8 md:pt-12">
-        <p className="section-index">
-          <span>01 /</span> Book &amp; Contact
-        </p>
-        <h1 className="hero-title mt-3">
-          Reserve your studio bay.
-        </h1>
-        <p className="mt-4 max-w-[54ch] text-base leading-6 text-stone-300">
-          Tell us about your car and the protection or detailing treatments you are
-          interested in. Once submitted, your enquiry is saved and ready to share
-          directly via WhatsApp.
-        </p>
+      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12">
+        <ScrollReveal direction="left" delay={0}>
+          <p className="section-index">Book &amp; Contact</p>
+        </ScrollReveal>
+        <ScrollReveal direction="left" delay={0.08}>
+          <h1 className="hero-title mt-3">
+            Reserve your studio bay.
+          </h1>
+        </ScrollReveal>
+        <ScrollReveal delay={0.16}>
+          <p className="mt-4 max-w-[54ch] text-base leading-6 text-stone-300">
+            Tell us about your car and the protection or detailing treatments you are
+            interested in. Once submitted, your enquiry is saved and ready to share
+            directly via WhatsApp.
+          </p>
+        </ScrollReveal>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:items-start">
-          <aside className="order-2 space-y-5 rounded-2xl border border-white/10 bg-[#1e1f21] p-5 sm:p-6 lg:order-1">
+          <ScrollReveal variant="card" delay={0.1} className="order-2 lg:order-1">
+            <aside className="space-y-5 rounded-2xl bg-[#1e1f21] p-5 sm:p-6">
             <div>
               <h2 className="text-lg font-medium text-white">{businessName}</h2>
               <div className="mt-4 space-y-3.5 text-sm text-stone-300">
@@ -226,14 +232,15 @@ export default async function ContactPage({
                 Chat directly on WhatsApp
               </a>
             )}
-          </aside>
+            </aside>
+          </ScrollReveal>
 
-          <div className="order-1 lg:order-2">
+          <ScrollReveal variant="card" delay={0.18} className="order-1 lg:order-2">
             <EnquiryForm
               services={services}
               initialServiceSlug={params.service}
             />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
     </PublicShell>

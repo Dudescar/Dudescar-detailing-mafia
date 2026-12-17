@@ -3,6 +3,7 @@ import { getPublicSiteData } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo-schema";
 import { JsonLd } from "@/components/studio/JsonLd";
 import { PublicShell } from "@/components/studio/PublicShell";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { ServicesGridCards } from "@/components/studio/ServicesGridCards";
 
 export const revalidate = 3600;
@@ -58,19 +59,21 @@ export default async function MalayalamServicesPage() {
           ]),
         ]}
       />
-      <section className="studio-shell pt-8 pb-8 md:pt-12" lang="ml">
+      <section className="studio-shell overflow-x-clip pt-8 pb-8 md:pt-12" lang="ml">
         <div className="section-heading">
-          <div>
-            <p className="section-index">
-              <span>01 /</span> സേവനങ്ങൾ
+          <ScrollReveal direction="left">
+            <div>
+              <p className="section-index">സേവനങ്ങൾ</p>
+              <h1 className="hero-title mt-3 !text-[clamp(2rem,5.2vw,4.5rem)] !leading-[1.15]">
+                എല്ലാ വിശദാംശങ്ങളിലും കൃത്യതയും സംരക്ഷണവും.
+              </h1>
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delay={0.1}>
+            <p className="max-w-[38ch] text-sm leading-6 text-stone-300">
+              രാജാക്കാട് (എൻ.ആർ സിറ്റി), ഇടുക്കി സ്റ്റുഡിയോയിലെ പ്രൊഫഷണൽ കാർ &amp; ബൈക്ക് ഡീറ്റെയ്ലിംഗ് സേവനങ്ങൾ.
             </p>
-            <h1 className="hero-title mt-3 !text-[clamp(2rem,5.2vw,4.5rem)] !leading-[1.15]">
-              എല്ലാ വിശദാംശങ്ങളിലും കൃത്യതയും സംരക്ഷണവും.
-            </h1>
-          </div>
-          <p className="max-w-[38ch] text-sm leading-6 text-stone-300">
-            രാജാക്കാട് (എൻ.ആർ സിറ്റി), ഇടുക്കി സ്റ്റുഡിയോയിലെ പ്രൊഫഷണൽ കാർ &amp; ബൈക്ക് ഡീറ്റെയ്ലിംഗ് സേവനങ്ങൾ.
-          </p>
+          </ScrollReveal>
         </div>
 
         <ServicesGridCards services={services} />

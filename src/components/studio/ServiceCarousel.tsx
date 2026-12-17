@@ -46,43 +46,25 @@ export function ServiceCarousel({
 
   useEffect(() => {
     const node = rail.current;
-    let observer: IntersectionObserver | null = null;
-    let raf1 = 0;
-    let raf2 = 0;
+    if (!node) return;
 
-    const revealCards = () => {
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => setCardsRevealed(true));
-      });
-    };
-
-    const checkRect = () => {
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.88 && rect.bottom > 0) {
-        revealCards();
-      }
-    };
-
-    if (node) {
-      checkRect();
-      observer = new IntersectionObserver(
-        (entries) => {
-          const isIn = Boolean(entries[0]?.isIntersecting);
-          setVisible(isIn);
-          if (isIn) revealCards();
-        },
-        { threshold: 0.01, rootMargin: "0px 0px -12% 0px" }
-      );
-      observer.observe(node);
-      window.addEventListener("scroll", checkRect, { passive: true });
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setVisible(entry.isIntersecting);
+        if (entry.intersectionRatio >= 0.2) {
+          setCardsRevealed(true);
+        } else if (!entry.isIntersecting) {
+          setCardsRevealed(false);
+        }
+      },
+      { threshold: [0, 0.2] }
+    );
+    observer.observe(node);
 
     return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
-      observer?.disconnect();
-      window.removeEventListener("scroll", checkRect);
+      observer.disconnect();
     };
   }, []);
 
@@ -114,7 +96,7 @@ export function ServiceCarousel({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="hidden md:mb-4 md:flex md:flex-wrap md:items-center md:justify-between md:gap-2">
         <p
           className={`text-sm ${
             lightSurface ? "text-neutral-700" : "text-stone-300"
@@ -123,18 +105,6 @@ export function ServiceCarousel({
           {services.length.toString().padStart(2, "0")} services
         </p>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className={`min-h-11 rounded-lg px-3 text-sm font-medium ${
-              lightSurface
-                ? "text-neutral-800 hover:bg-[#dedbd5]"
-                : "text-stone-200 hover:bg-white/10"
-            }`}
-            onClick={() => setPaused((value) => !value)}
-            aria-controls="service-slides"
-          >
-            {paused ? "Play slideshow" : "Pause slideshow"}
-          </button>
           {([-1, 1] as const).map((direction) => (
             <button
               key={direction}
@@ -169,22 +139,24 @@ export function ServiceCarousel({
             navigate(event.key === "ArrowLeft" ? -1 : 1);
           }
         }}
-        className="service-rail relative -mb-12 mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-3 pb-14 md:mx-0 md:px-0"
+        className="service-rail relative -mb-16 mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4.5vw,4.5rem)] pt-3 pb-20 md:mx-0 md:px-0"
       >
         {services.map((service, index) => {
           const copy = getLocalizedServiceBoxText(service, language);
           return (
             <div
               key={service.id}
-              style={{
-                transitionDelay: cardsRevealed
-                  ? `${Math.min(index, 8) * 140}ms`
-                  : "0ms",
-              }}
-              className={`flex w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center transform-gpu transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:w-[min(84%,19rem)] md:snap-start lg:w-[20rem] ${
+              style={
                 cardsRevealed
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "translate-y-14 scale-[0.92] opacity-0"
+                  ? {
+                      animation:
+                        "service-card-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                      animationDelay: `${Math.min(index, 8) * 140}ms`,
+                    }
+                  : undefined
+              }
+              className={`flex w-[calc(100vw-clamp(2rem,9vw,9rem))] shrink-0 snap-center md:w-[min(84%,19rem)] md:snap-start lg:w-[20rem] ${
+                cardsRevealed ? "" : "translate-y-[4.5rem] opacity-0"
               }`}
             >
               <Link
@@ -197,9 +169,6 @@ export function ServiceCarousel({
                     alt={service.title}
                     className="size-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
                   />
-                  <span className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-black/85 text-xs font-semibold text-white">
-                    {service.number}
-                  </span>
                 </div>
                 <div
                   className="relative z-10 flex grow flex-col items-start p-5"

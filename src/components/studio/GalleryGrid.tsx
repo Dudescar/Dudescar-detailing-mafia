@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { X, Play } from "lucide-react";
+import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { StudioImage } from "@/components/studio/StudioMedia";
 import type { GalleryCategory, GalleryItem, ServiceItem } from "@/types/cms";
 
@@ -66,12 +67,17 @@ export function GalleryGrid({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item, index) => (
-            <button
+            <ScrollReveal
               key={item.id}
-              type="button"
-              onClick={() => setActiveItem(item)}
-              className="group overflow-hidden rounded-xl bg-[#222326] text-left transition-transform duration-300 hover:-translate-y-1"
+              variant="card"
+              delay={Math.min(index, 5) * 0.07}
+              className="flex"
             >
+              <button
+                type="button"
+                onClick={() => setActiveItem(item)}
+                className="group flex w-full flex-col overflow-hidden rounded-xl bg-[#222326] text-left transition-transform duration-300 hover:-translate-y-1"
+              >
               <div className="relative aspect-[1.45] overflow-hidden bg-[#29292c]">
                 {item.media_type === "video" ? (
                   <>
@@ -126,7 +132,8 @@ export function GalleryGrid({
                   </span>
                 )}
               </div>
-            </button>
+              </button>
+            </ScrollReveal>
           ))}
         </div>
       )}
