@@ -536,19 +536,21 @@ export default async function HomePage() {
                       </p>
                     );
                   })()}
-                  <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
-                    <Link href="/contact" className="studio-button studio-button-light">
-                      {settings.contact_cta_text || "Book a consultation"}{" "}
-                      <Arrow className="size-4" />
+                  <div className="mt-6 grid grid-cols-1 gap-3 sm:inline-grid sm:auto-cols-fr sm:grid-flow-col">
+                    <Link
+                      href="/contact"
+                      className="studio-button studio-button-light min-h-[46px] w-full justify-center whitespace-nowrap"
+                    >
+                      {settings.contact_cta_text || "Book a consultation"}
                     </Link>
                     {whatsappUrl && (
                       <a
                         href={whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/35 bg-black/20 px-4 text-sm font-semibold text-white transition-colors hover:bg-black/35"
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-black/20 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-black/35"
                       >
-                        WhatsApp Studio <Arrow className="size-4" />
+                        WhatsApp Studio
                       </a>
                     )}
                   </div>

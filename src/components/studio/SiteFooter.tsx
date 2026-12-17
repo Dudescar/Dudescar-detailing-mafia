@@ -33,7 +33,7 @@ function FooterAccordion({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-between text-left text-xl font-bold leading-none tracking-[-0.03em] text-white uppercase md:hidden"
+        className="flex min-h-11 w-full items-center justify-between text-left text-base font-bold leading-none tracking-[-0.02em] text-white uppercase md:hidden"
       >
         <span>{title}</span>
         {open ? (
@@ -222,7 +222,7 @@ export function SiteFooter({
 
           <ScrollReveal variant="card" delay={0.24}>
             <div>
-              <h2 className="text-xl font-bold leading-none tracking-[-0.03em] text-white uppercase lg:text-2xl">
+              <h2 className="text-base font-bold leading-none tracking-[-0.02em] text-white uppercase md:text-xl md:tracking-[-0.03em] lg:text-2xl">
                 Visit the studio
               </h2>
               <div className="mt-4 space-y-1.5 text-[11px] leading-5 font-medium tracking-[0.08em] text-white/85 uppercase">
@@ -275,20 +275,20 @@ export function SiteFooter({
         </div>
 
         <ScrollReveal variant="card" delay={0.14}>
-          <div className="mt-10 mb-6 md:mt-14 md:mb-8">
+          <div className="mt-8 mb-5 w-full overflow-hidden md:mt-14 md:mb-8">
             <svg
-              viewBox="0 0 1200 135"
-              className="block h-auto w-full select-none"
+              viewBox="0 0 1240 135"
+              className="block h-auto w-full max-w-full select-none"
               role="img"
               aria-label="Dudes Car Detailing Mafia"
             >
               <text
-                x="600"
-                y="112"
+                x="620"
+                y="110"
                 textAnchor="middle"
-                textLength="1190"
+                textLength="1140"
                 lengthAdjust="spacingAndGlyphs"
-                fontSize="120"
+                fontSize="112"
                 fontWeight="800"
                 letterSpacing="-2"
                 style={{ fontFamily: "inherit" }}
