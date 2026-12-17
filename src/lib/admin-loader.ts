@@ -116,10 +116,8 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     heroRes,
     statsRes,
     servicesRes,
-    featuresRes,
     processRes,
     brandsRes,
-    categoriesRes,
     galleryRes,
     testimonialsRes,
     enquiriesRes,
@@ -147,11 +145,6 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
       .order("sort_order", { ascending: true })
       .returns<ServiceItem[]>(),
     supabase
-      .from("service_features")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .returns<ServiceFeature[]>(),
-    supabase
       .from("process_steps")
       .select("*")
       .order("sort_order", { ascending: true })
@@ -161,11 +154,6 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
       .select("*")
       .order("sort_order", { ascending: true })
       .returns<BrandItem[]>(),
-    supabase
-      .from("gallery_categories")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .returns<GalleryCategory[]>(),
     supabase
       .from("gallery_items")
       .select("*")
@@ -202,10 +190,10 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     hero: heroRes.data ?? EMPTY_HERO,
     stats: statsRes.data ?? [],
     services: servicesRes.data ?? [],
-    serviceFeatures: featuresRes.data ?? [],
+    serviceFeatures: [],
     processSteps: processRes.data ?? [],
     brands: brandsRes.data ?? [],
-    categories: categoriesRes.data ?? [],
+    categories: [],
     gallery: (galleryRes.data ?? []).map((item) => ({
       ...item,
       show_on_home: Boolean(item.show_on_home),

@@ -93,7 +93,7 @@ export default async function ServiceDetailPage({
   );
 
   return (
-    <PublicShell site={site}>
+    <PublicShell site={site} flushFooter={Boolean(site.settings)}>
       <JsonLd
         data={[
           buildLocalBusinessSchema(site),
@@ -115,6 +115,7 @@ export default async function ServiceDetailPage({
       />
       <ServiceDetailContent
         service={service}
+        settings={site.settings}
         features={features}
         gallery={gallery}
         whatsappUrl={whatsappUrl}

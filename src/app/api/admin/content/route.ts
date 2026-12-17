@@ -11,10 +11,8 @@ const ALLOWED_TABLES = new Set([
   "hero_content",
   "studio_stats",
   "services",
-  "service_features",
   "process_steps",
   "brands",
-  "gallery_categories",
   "gallery_items",
   "enquiries",
   "testimonials",
@@ -106,10 +104,8 @@ export async function GET() {
     heroRes,
     statsRes,
     servicesRes,
-    featuresRes,
     processRes,
     brandsRes,
-    categoriesRes,
     galleryRes,
     testimonialsRes,
     enquiriesRes,
@@ -127,19 +123,11 @@ export async function GET() {
       .select("*")
       .order("sort_order", { ascending: true }),
     supabase
-      .from("service_features")
-      .select("*")
-      .order("sort_order", { ascending: true }),
-    supabase
       .from("process_steps")
       .select("*")
       .order("sort_order", { ascending: true }),
     supabase
       .from("brands")
-      .select("*")
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("gallery_categories")
       .select("*")
       .order("sort_order", { ascending: true }),
     supabase
@@ -170,10 +158,8 @@ export async function GET() {
     heroRes.error,
     statsRes.error,
     servicesRes.error,
-    featuresRes.error,
     processRes.error,
     brandsRes.error,
-    categoriesRes.error,
     galleryRes.error,
     testimonialsRes.error,
     enquiriesRes.error,
@@ -191,10 +177,10 @@ export async function GET() {
     hero: heroRes.data,
     stats: statsRes.data ?? [],
     services: servicesRes.data ?? [],
-    serviceFeatures: featuresRes.data ?? [],
+    serviceFeatures: [],
     processSteps: processRes.data ?? [],
     brands: brandsRes.data ?? [],
-    categories: categoriesRes.data ?? [],
+    categories: [],
     gallery: galleryRes.data ?? [],
     testimonials: testimonialsRes.data ?? [],
     enquiries: enquiriesRes.data ?? [],
@@ -302,6 +288,18 @@ export async function PUT(request: NextRequest) {
     .single();
 
   if (error) {
+    if (
+      body.table === "services" &&
+      /(gallery_images|faqs)/i.test(error.message)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Please run supabase/migrations/006_service_details_media_faqs.sql in Supabase SQL Editor first to enable service gallery images and Q&As.",
+        },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
@@ -369,6 +367,18 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
+    if (
+      body.table === "services" &&
+      /(gallery_images|faqs)/i.test(error.message)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Please run supabase/migrations/006_service_details_media_faqs.sql in Supabase SQL Editor first to enable service gallery images and Q&As.",
+        },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
@@ -402,6 +412,18 @@ export async function DELETE(request: NextRequest) {
   const { error } = await db.from(body.table).delete().eq("id", body.id);
 
   if (error) {
+    if (
+      body.table === "services" &&
+      /(gallery_images|faqs)/i.test(error.message)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Please run supabase/migrations/006_service_details_media_faqs.sql in Supabase SQL Editor first to enable service gallery images and Q&As.",
+        },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 

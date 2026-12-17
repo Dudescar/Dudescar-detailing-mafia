@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { ArrowUp, MapPin, Minus, Plus } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowUp, MapPin } from "lucide-react";
 import { ScrollReveal } from "@/components/studio/ScrollReveal";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/whatsapp";
 import { buildTelHref } from "@/lib/business-info";
@@ -16,38 +16,19 @@ const FOOTER_NAV = [
   { label: "Contact", href: "/contact" },
 ];
 
-function FooterAccordion({
+function FooterColumn({
   title,
-  open,
-  onToggle,
   children,
 }: {
   title: string;
-  open: boolean;
-  onToggle: () => void;
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-white/10 pb-3 md:border-b-0 md:pb-0">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-between text-left text-base font-bold leading-none tracking-[-0.02em] text-white uppercase md:hidden"
-      >
-        <span>{title}</span>
-        {open ? (
-          <Minus className="size-4 text-white" />
-        ) : (
-          <Plus className="size-4 text-white" />
-        )}
-      </button>
-      <h2 className="hidden text-xl font-bold leading-none tracking-[-0.03em] text-white uppercase md:block lg:text-2xl">
+    <div>
+      <h2 className="text-base font-bold leading-none tracking-[-0.02em] text-white uppercase md:text-xl md:tracking-[-0.03em] lg:text-2xl">
         {title}
       </h2>
-      <div className={`${open ? "mt-3 block" : "hidden"} md:mt-4 md:block`}>
-        {children}
-      </div>
+      <div className="mt-4">{children}</div>
     </div>
   );
 }
@@ -61,7 +42,6 @@ export function SiteFooter({
   services: ServiceItem[];
   flushTop?: boolean;
 }) {
-  const [openSection, setOpenSection] = useState<string | null>(null);
 
   const businessName =
     settings?.business_name || settings?.studio_name || "Dudes Car Detailing Mafia";
@@ -128,22 +108,14 @@ export function SiteFooter({
     },
   ].filter((item) => Boolean(item.href));
 
-  function toggle(key: string) {
-    setOpenSection((prev) => (prev === key ? null : key));
-  }
-
   return (
     <footer
       className={`${flushTop ? "mt-0" : "mt-14"} border-t border-white/5 bg-[#0e0f11] text-white`}
     >
       <div className="studio-shell pt-10 pb-7 md:pt-14 md:pb-9">
-        <div className="grid gap-y-6 md:grid-cols-2 md:gap-x-10 md:gap-y-10 lg:grid-cols-4">
-          <ScrollReveal variant="card" delay={0}>
-            <FooterAccordion
-              title="Navigation"
-              open={openSection === "nav"}
-              onToggle={() => toggle("nav")}
-            >
+        <div className="grid gap-y-8 md:grid-cols-2 md:gap-x-10 md:gap-y-10 lg:grid-cols-4">
+          <ScrollReveal variant="card" delay={0} className="hidden md:block">
+            <FooterColumn title="Navigation">
               <nav aria-label="Footer navigation">
                 <ul className="space-y-1.5">
                   {FOOTER_NAV.map((item) => (
@@ -158,15 +130,11 @@ export function SiteFooter({
                   ))}
                 </ul>
               </nav>
-            </FooterAccordion>
+            </FooterColumn>
           </ScrollReveal>
 
           <ScrollReveal variant="card" delay={0.08}>
-            <FooterAccordion
-              title="Services"
-              open={openSection === "services"}
-              onToggle={() => toggle("services")}
-            >
+            <FooterColumn title="Services">
               <nav aria-label="Services navigation">
                 {services.length > 0 ? (
                   <ul className="space-y-1.5">
@@ -187,15 +155,11 @@ export function SiteFooter({
                   </p>
                 )}
               </nav>
-            </FooterAccordion>
+            </FooterColumn>
           </ScrollReveal>
 
           <ScrollReveal variant="card" delay={0.16}>
-            <FooterAccordion
-              title="Follow"
-              open={openSection === "follow"}
-              onToggle={() => toggle("follow")}
-            >
+            <FooterColumn title="Follow">
               {socials.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-3.5">
                   {socials.map((social) => (
@@ -217,7 +181,7 @@ export function SiteFooter({
                   Connect with our studio.
                 </p>
               )}
-            </FooterAccordion>
+            </FooterColumn>
           </ScrollReveal>
 
           <ScrollReveal variant="card" delay={0.24}>

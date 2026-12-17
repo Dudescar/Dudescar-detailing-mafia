@@ -5,7 +5,6 @@ import {
 } from "@/lib/supabase/public";
 import type {
   BrandItem,
-  GalleryCategory,
   GalleryItem,
   HeroContent,
   ProcessStep,
@@ -148,7 +147,6 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       servicesRes,
       processRes,
       brandsRes,
-      categoriesRes,
       galleryRes,
       testimonialsRes,
       whyChooseRes,
@@ -171,7 +169,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       supabase
         .from("services")
         .select(
-          "id, slug, number, title, tag, description, full_description, benefits, starting_price, image_url, image_public_id, seo_title, seo_description, sort_order, is_active"
+          "id, slug, number, title, description, full_description, image_url, image_public_id, gallery_images, faqs, sort_order, is_active"
         )
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
@@ -191,15 +189,9 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
         .order("sort_order", { ascending: true })
         .returns<BrandItem[]>(),
       supabase
-        .from("gallery_categories")
-        .select("id, name, slug, sort_order, is_active")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .returns<GalleryCategory[]>(),
-      supabase
         .from("gallery_items")
         .select(
-          "id, caption, description, alt_text, image_url, media_type, media_public_id, service_id, category_id, sort_order, is_active, show_on_home"
+          "id, caption, description, alt_text, image_url, media_type, media_public_id, service_id, sort_order, is_active, show_on_home"
         )
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
@@ -241,7 +233,7 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       const fallbackGal = await supabase
         .from("gallery_items")
         .select(
-          "id, caption, description, alt_text, image_url, media_type, media_public_id, service_id, category_id, sort_order, is_active"
+          "id, caption, description, alt_text, image_url, media_type, media_public_id, service_id, sort_order, is_active"
         )
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
@@ -251,10 +243,32 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       })) as GalleryItem[];
     }
 
+    let servicesItems = servicesRes.data ?? [];
+    let servicesError = servicesRes.error;
+    if (
+      servicesError &&
+      /(gallery_images|faqs)/i.test(servicesError.message)
+    ) {
+      const fallbackServices = await supabase
+        .from("services")
+        .select(
+          "id, slug, number, title, description, full_description, image_url, image_public_id, sort_order, is_active"
+        )
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .returns<ServiceItem[]>();
+      servicesItems = (fallbackServices.data ?? []).map((svc) => ({
+        ...svc,
+        gallery_images: [],
+        faqs: [],
+      }));
+      servicesError = fallbackServices.error;
+    }
+
     const firstError =
       settingsError?.message ||
       heroRes.error?.message ||
-      servicesRes.error?.message ||
+      servicesError?.message ||
       null;
 
     return {
@@ -263,10 +277,10 @@ async function fetchPublicSiteData(): Promise<PublicSiteData> {
       settings: settingsData,
       hero: heroRes.data ?? null,
       stats: statsRes.data ?? [],
-      services: servicesRes.data ?? [],
+      services: servicesItems,
       processSteps: processRes.data ?? [],
       brands: brandsRes.data ?? [],
-      categories: categoriesRes.data ?? [],
+      categories: [],
       gallery: galleryItems,
       testimonials: testimonialsRes.data ?? [],
       whyChooseUs: whyChooseRes.error ? [] : (whyChooseRes.data ?? []),
@@ -292,22 +306,6 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
   return getCachedPublicSiteData();
 }
 
-async function fetchServiceFeaturesByServiceId(
-  serviceId: string
-): Promise<ServiceFeature[]> {
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return [];
-
-  const { data } = await supabase
-    .from("service_features")
-    .select("id, service_id, title, description, sort_order")
-    .eq("service_id", serviceId)
-    .order("sort_order", { ascending: true })
-    .returns<ServiceFeature[]>();
-
-  return data ?? [];
-}
-
 export async function getServiceDetailBySlug(slug: string): Promise<{
   site: PublicSiteData;
   service: ServiceItem | null;
@@ -321,14 +319,7 @@ export async function getServiceDetailBySlug(slug: string): Promise<{
     return { site, service: null, features: [], gallery: [] };
   }
 
-  const getCachedFeatures = unstable_cache(
-    () => fetchServiceFeaturesByServiceId(service.id),
-    [`service-features-${service.id}`],
-    { revalidate: 3600, tags: [SITE_CONTENT_TAG] }
-  );
-
-  const features = await getCachedFeatures();
   const gallery = site.gallery.filter((item) => item.service_id === service.id);
 
-  return { site, service, features, gallery };
+  return { site, service, features: [], gallery };
 }
