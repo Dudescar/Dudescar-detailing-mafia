@@ -329,7 +329,8 @@
 
   .hero-shell .hero-photo {
     border-radius: 0.75rem;
-    aspect-ratio: 9 / 13;
+    height: calc(100dvh - 5.25rem);
+    min-height: 28rem;
   }
 
   .hero-shell .hero-photo > * {
