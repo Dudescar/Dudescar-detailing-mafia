@@ -99,7 +99,7 @@ export default async function MalayalamServiceDetailPage({
   const mlPath = `/ml/services/${service.slug}`;
 
   return (
-    <PublicShell site={site} initialLanguage="ml">
+    <PublicShell site={site} initialLanguage="ml" flushFooter={Boolean(site.settings)}>
       <JsonLd
         data={[
           buildLocalBusinessSchema(site),
@@ -123,6 +123,7 @@ export default async function MalayalamServiceDetailPage({
       />
       <ServiceDetailContent
         service={service}
+        settings={site.settings}
         features={features}
         gallery={gallery}
         whatsappUrl={whatsappUrl}

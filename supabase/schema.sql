@@ -144,6 +144,8 @@ create table if not exists public.services (
   starting_price text not null default '',
   image_url text not null default '',
   image_public_id text not null default '',
+  gallery_images jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
   seo_title text not null default '',
   seo_description text not null default '',
   sort_order integer not null default 0,
