@@ -6,7 +6,7 @@ import type { SiteSettings } from "@/types/cms";
 interface VisitStudioSectionProps {
   settings: SiteSettings;
   whatsappUrl?: string | null;
-  surface?: "cream" | "black";
+  surface?: "cream" | "black" | "white";
 }
 
 export function VisitStudioSection({
@@ -28,7 +28,11 @@ export function VisitStudioSection({
     <section
       id="contact"
       className={`w-full py-8 sm:py-12 ${
-        surface === "black" ? "bg-[#000000]" : "bg-[#eeece8]"
+        surface === "black"
+          ? "bg-[#000000]"
+          : surface === "white"
+            ? "bg-white"
+            : "bg-[#eeece8]"
       }`}
       aria-labelledby="contact-title"
     >
