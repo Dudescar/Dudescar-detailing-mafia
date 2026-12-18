@@ -200,7 +200,7 @@ export function ServiceDetailContent({
         <VisitStudioSection
           settings={settings}
           whatsappUrl={whatsappUrl}
-          surface="black"
+          surface="white"
         />
       )}
 
