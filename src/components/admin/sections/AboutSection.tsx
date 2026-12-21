@@ -98,16 +98,13 @@ export function AboutSection({
  value={settings.about_title}
  onChange={(v) => updateSetting("about_title", v)}
  />
- <Field
- label="Since / City Label"
- value={settings.about_since_label}
- onChange={(v) => updateSetting("about_since_label", v)}
- />
+ <div className="sm:col-span-2">
  <Field
  label="Story Card Heading"
  value={settings.about_heading}
  onChange={(v) => updateSetting("about_heading", v)}
  />
+ </div>
  <div className="sm:col-span-2">
  <Field
  label="Story Description"
@@ -116,16 +113,13 @@ export function AboutSection({
  onChange={(v) => updateSetting("about_description", v)}
  />
  </div>
- <Field
- label="CTA Text"
- value={settings.about_cta_text}
- onChange={(v) => updateSetting("about_cta_text", v)}
- />
+ <div className="sm:col-span-2">
  <Field
  label="Image Alt Text"
  value={settings.about_image_alt}
  onChange={(v) => updateSetting("about_image_alt", v)}
  />
+ </div>
  <div className="sm:col-span-2">
  <MediaUploader
  label="About Studio Photo"
@@ -133,6 +127,7 @@ export function AboutSection({
  publicId={settings.about_image_public_id}
  folder="about"
  maxDimension={1600}
+ recommendedSize="1600x1100"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({
@@ -150,6 +145,7 @@ export function AboutSection({
  publicId={settings.about_banner_public_id || ""}
  folder="banners"
  maxDimension={1920}
+ recommendedSize="1920x600"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({

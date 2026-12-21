@@ -181,6 +181,7 @@ export function HeroSection({
  publicId={hero.desktop_image_public_id}
  folder="hero/desktop"
  maxDimension={1920}
+ recommendedSize="1920x900"
  onError={onError}
  onChange={({ url, publicId }) =>
  setHero((prev) => ({
@@ -208,6 +209,7 @@ export function HeroSection({
  publicId={hero.desktop_video_public_id}
  folder="hero/video-desktop"
  accept="video"
+ recommendedSize="1920x1080"
  maxVideoMb={100}
  onError={onError}
  onChange={({ url, publicId }) =>
@@ -239,6 +241,7 @@ export function HeroSection({
  publicId={hero.mobile_image_public_id}
  folder="hero/mobile"
  maxDimension={1080}
+ recommendedSize="1080x1350"
  onError={onError}
  onChange={({ url, publicId }) =>
  setHero((prev) => ({
@@ -266,6 +269,7 @@ export function HeroSection({
  publicId={hero.mobile_video_public_id}
  folder="hero/video-mobile"
  accept="video"
+ recommendedSize="1080x1920"
  maxVideoMb={100}
  onError={onError}
  onChange={({ url, publicId }) =>
@@ -285,69 +289,6 @@ export function HeroSection({
  media_type: url ? "video" : hero.media_type,
  },
  "Mobile hero video saved."
- )
- }
- />
- </div>
- </div>
- </PanelCard>
-
- <PanelCard
- title="Studio Highlight Note Card"
- subtitle="Floating card positioned inside the hero stage."
- >
- <div className="grid gap-4 sm:grid-cols-2">
- <Field
- label="Index Label"
- value={hero.highlight_index}
- onChange={(v) => update("highlight_index", v)}
- />
- <Field
- label="Title"
- value={hero.highlight_title}
- onChange={(v) => update("highlight_title", v)}
- />
- <div className="sm:col-span-2">
- <Field
- label="Description"
- textarea
- value={hero.highlight_description}
- onChange={(v) => update("highlight_description", v)}
- />
- </div>
- <Field
- label="CTA Text"
- value={hero.highlight_cta_text}
- onChange={(v) => update("highlight_cta_text", v)}
- />
- <Field
- label="CTA Destination"
- value={hero.highlight_cta_href}
- onChange={(v) => update("highlight_cta_href", v)}
- />
- <div className="sm:col-span-2">
- <MediaUploader
- label="Highlight Thumbnail Image"
- url={hero.highlight_image_url}
- publicId={hero.highlight_image_public_id}
- folder="hero/highlight"
- maxDimension={800}
- onError={onError}
- onChange={({ url, publicId }) =>
- setHero((prev) => ({
- ...prev,
- highlight_image_url: url,
- highlight_image_public_id: publicId,
- }))
- }
- onCommit={({ url, publicId }) =>
- persistHero(
- {
- ...hero,
- highlight_image_url: url,
- highlight_image_public_id: publicId,
- },
- "Studio highlight thumbnail saved."
  )
  }
  />

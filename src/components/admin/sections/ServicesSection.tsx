@@ -18,7 +18,6 @@ import {
 import { MediaUploader } from "@/components/admin/MediaUploader";
 import type {
   ServiceFaqItem,
-  ServiceFeature,
   ServiceItem,
   ServiceMediaItem,
   SiteSettings,
@@ -78,8 +77,6 @@ export function ServicesSection({
   setSettings: React.Dispatch<React.SetStateAction<SiteSettings>>;
   services: ServiceItem[];
   setServices: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
-  serviceFeatures?: ServiceFeature[];
-  setServiceFeatures?: React.Dispatch<React.SetStateAction<ServiceFeature[]>>;
   apiRequest: AdminApiFn;
   requestConfirm: RequestConfirmFn;
   busyKey: string | null;
@@ -363,6 +360,7 @@ export function ServicesSection({
               publicId={settings.services_banner_public_id || ""}
               folder="banners"
               maxDimension={1920}
+              recommendedSize="1920x600"
               onError={onError}
               onChange={({ url, publicId }) =>
                 setSettings((prev) => ({
@@ -542,6 +540,7 @@ export function ServicesSection({
                 publicId={editing.image_public_id}
                 folder="services"
                 maxDimension={1920}
+                recommendedSize="1920x1080"
                 onError={onError}
                 onChange={({ url, publicId }) =>
                   setEditing((prev) =>
@@ -591,6 +590,7 @@ export function ServicesSection({
                   publicId=""
                   folder="services/gallery"
                   maxDimension={1600}
+                  recommendedSize="1600x1100"
                   onError={onError}
                   onChange={() => {}}
                   onCommit={addGalleryImage}
