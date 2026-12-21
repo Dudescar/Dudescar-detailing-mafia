@@ -4,14 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
  ArrowUpRight,
- Award,
  Car,
  CheckCircle2,
  ClipboardList,
  ImageIcon,
  Info,
  LayoutDashboard,
- ListChecks,
  LogOut,
  Menu,
  Phone,
@@ -38,10 +36,7 @@ import { AboutSection } from "@/components/admin/sections/AboutSection";
 import { ServicesSection } from "@/components/admin/sections/ServicesSection";
 import { GallerySection } from "@/components/admin/sections/GallerySection";
 import { ContactSection } from "@/components/admin/sections/ContactSection";
-import {
- BrandsSection,
- ProcessSection,
-} from "@/components/admin/sections/BrandsProcessSections";
+import { BrandsSection } from "@/components/admin/sections/BrandsProcessSections";
 import { EnquiriesSection } from "@/components/admin/sections/EnquiriesSection";
 import { WhyChooseUsAdminSection } from "@/components/admin/sections/WhyChooseUsSection";
 import {
@@ -51,11 +46,8 @@ import {
 import type {
  BrandItem,
  EnquiryItem,
- GalleryCategory,
  GalleryItem,
  HeroContent,
- ProcessStep,
- ServiceFeature,
  ServiceItem,
  SiteSettings,
  StudioStat,
@@ -69,10 +61,7 @@ export interface AdminInitialPayload {
  hero: HeroContent;
  stats: StudioStat[];
  services: ServiceItem[];
- serviceFeatures: ServiceFeature[];
- processSteps: ProcessStep[];
  brands: BrandItem[];
- categories: GalleryCategory[];
  gallery: GalleryItem[];
  testimonials: TestimonialItem[];
  enquiries: EnquiryItem[];
@@ -90,7 +79,6 @@ const SIDEBAR_ITEMS = [
  { key: "contact", label: "Contact", icon: Phone },
  { key: "why-choose-us", label: "Why Choose Us", icon: ShieldCheck },
  { key: "brands", label: "Brands", icon: Car },
- { key: "process", label: "Process", icon: ListChecks },
  { key: "testimonials", label: "Customer Feedback", icon: Star },
  { key: "settings", label: "Website Settings", icon: Settings },
 ] as const;
@@ -109,16 +97,7 @@ export function AdminDashboard({
  const [hero, setHero] = useState<HeroContent>(initial.hero);
  const [stats, setStats] = useState<StudioStat[]>(initial.stats);
  const [services, setServices] = useState<ServiceItem[]>(initial.services);
- const [serviceFeatures, setServiceFeatures] = useState<ServiceFeature[]>(
- initial.serviceFeatures
- );
- const [processSteps, setProcessSteps] = useState<ProcessStep[]>(
- initial.processSteps
- );
  const [brands, setBrands] = useState<BrandItem[]>(initial.brands);
- const [categories, setCategories] = useState<GalleryCategory[]>(
- initial.categories
- );
  const [gallery, setGallery] = useState<GalleryItem[]>(initial.gallery);
  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(
  initial.testimonials
@@ -344,8 +323,6 @@ export function AdminDashboard({
  setSettings={setSettings}
  services={services}
  setServices={setServices}
- serviceFeatures={serviceFeatures}
- setServiceFeatures={setServiceFeatures}
  apiRequest={apiRequest}
  requestConfirm={setConfirmRequest}
  busyKey={busyKey}
@@ -359,8 +336,6 @@ export function AdminDashboard({
  setSettings={setSettings}
  gallery={gallery}
  setGallery={setGallery}
- categories={categories}
- setCategories={setCategories}
  services={services}
  apiRequest={apiRequest}
  requestConfirm={setConfirmRequest}
@@ -402,16 +377,6 @@ export function AdminDashboard({
  requestConfirm={setConfirmRequest}
  busyKey={busyKey}
  onError={(m) => notify("err", m)}
- />
- )}
-
- {activeTab === "process" && (
- <ProcessSection
- processSteps={processSteps}
- setProcessSteps={setProcessSteps}
- apiRequest={apiRequest}
- requestConfirm={setConfirmRequest}
- busyKey={busyKey}
  />
  )}
 

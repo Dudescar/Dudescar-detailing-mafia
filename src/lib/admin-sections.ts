@@ -8,7 +8,6 @@ export const ADMIN_SECTIONS = [
   "contact",
   "why-choose-us",
   "brands",
-  "process",
   "testimonials",
   "settings",
 ] as const;

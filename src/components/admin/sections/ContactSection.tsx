@@ -57,6 +57,7 @@ export function ContactSection({
               publicId={settings.contact_banner_public_id || ""}
               folder="banners"
               maxDimension={1920}
+              recommendedSize="1920x600"
               onError={onError}
               onChange={({ url, publicId }) =>
                 setSettings((prev) => ({
@@ -74,6 +75,7 @@ export function ContactSection({
               publicId={settings.contact_image_public_id}
               folder="contact"
               maxDimension={1400}
+              recommendedSize="1400x900"
               onError={onError}
               onChange={({ url, publicId }) =>
                 setSettings((prev) => ({
