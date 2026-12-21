@@ -4,11 +4,8 @@ import type { AdminInitialPayload } from "@/components/admin/AdminDashboard";
 import type {
   BrandItem,
   EnquiryItem,
-  GalleryCategory,
   GalleryItem,
   HeroContent,
-  ProcessStep,
-  ServiceFeature,
   ServiceItem,
   SiteSettings,
   StudioStat,
@@ -116,7 +113,6 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     heroRes,
     statsRes,
     servicesRes,
-    processRes,
     brandsRes,
     galleryRes,
     testimonialsRes,
@@ -144,11 +140,6 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
       .select("*")
       .order("sort_order", { ascending: true })
       .returns<ServiceItem[]>(),
-    supabase
-      .from("process_steps")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .returns<ProcessStep[]>(),
     supabase
       .from("brands")
       .select("*")
@@ -190,10 +181,7 @@ export async function loadAdminPayload(): Promise<AdminInitialPayload> {
     hero: heroRes.data ?? EMPTY_HERO,
     stats: statsRes.data ?? [],
     services: servicesRes.data ?? [],
-    serviceFeatures: [],
-    processSteps: processRes.data ?? [],
     brands: brandsRes.data ?? [],
-    categories: [],
     gallery: (galleryRes.data ?? []).map((item) => ({
       ...item,
       show_on_home: Boolean(item.show_on_home),

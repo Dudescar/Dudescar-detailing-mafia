@@ -109,6 +109,7 @@ export function WhyChooseUsAdminSection({
               publicId={settings.why_choose_image_public_id ?? ""}
               folder="why-choose-us"
               maxDimension={1600}
+              recommendedSize="1200x1000"
               onError={onError}
               onChange={({ url, publicId }) =>
                 setSettings((prev) => ({

@@ -76,7 +76,7 @@ export function TestimonialsSectionAdmin({
  </button>
  }
  >
- <div className="grid gap-4 sm:grid-cols-3">
+ <div className="grid gap-4 sm:grid-cols-2">
  <Field
  label="Index Label"
  value={settings.testimonials_index}
@@ -89,13 +89,6 @@ export function TestimonialsSectionAdmin({
  value={settings.testimonials_title}
  onChange={(v) =>
  setSettings((prev) => ({ ...prev, testimonials_title: v }))
- }
- />
- <Field
- label="Description"
- value={settings.testimonials_description}
- onChange={(v) =>
- setSettings((prev) => ({ ...prev, testimonials_description: v }))
  }
  />
  </div>
@@ -203,6 +196,7 @@ export function TestimonialsSectionAdmin({
  publicId={item.image_public_id}
  folder="testimonials"
  maxDimension={800}
+ recommendedSize="400x400"
  onError={onError}
  onChange={({ url, publicId }) =>
  setTestimonials((prev) =>
@@ -384,6 +378,7 @@ export function WebsiteSettingsSection({
  publicId={settings.logo_public_id}
  folder="branding"
  maxDimension={800}
+ recommendedSize="400x120"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({
@@ -508,6 +503,7 @@ export function WebsiteSettingsSection({
  publicId={settings.contact_image_public_id}
  folder="contact"
  maxDimension={1400}
+ recommendedSize="1400x900"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({
@@ -525,6 +521,7 @@ export function WebsiteSettingsSection({
  publicId={settings.contact_banner_public_id || ""}
  folder="banners"
  maxDimension={1920}
+ recommendedSize="1920x600"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({

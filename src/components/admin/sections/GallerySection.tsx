@@ -11,7 +11,6 @@ import {
 } from "@/components/admin/AdminPrimitives";
 import { MediaUploader } from "@/components/admin/MediaUploader";
 import type {
- GalleryCategory,
  GalleryItem,
  ServiceItem,
  SiteSettings,
@@ -32,8 +31,6 @@ export function GallerySection({
  setSettings: React.Dispatch<React.SetStateAction<SiteSettings>>;
  gallery: GalleryItem[];
  setGallery: React.Dispatch<React.SetStateAction<GalleryItem[]>>;
- categories: GalleryCategory[];
- setCategories: React.Dispatch<React.SetStateAction<GalleryCategory[]>>;
  services: ServiceItem[];
  apiRequest: AdminApiFn;
  requestConfirm: RequestConfirmFn;
@@ -228,6 +225,7 @@ export function GallerySection({
  publicId={settings.gallery_banner_public_id || ""}
  folder="banners"
  maxDimension={1920}
+ recommendedSize="1920x600"
  onError={onError}
  onChange={({ url, publicId }) =>
  setSettings((prev) => ({
@@ -462,6 +460,7 @@ export function GallerySection({
  folder="gallery"
  accept={canUploadVideo ? "both" : "image"}
  maxDimension={1600}
+ recommendedSize={editing.media_type === "video" ? "1920x1080" : "1600x1100"}
  onError={onError}
  onChange={({ url, publicId }) =>
  setEditing((prev) =>

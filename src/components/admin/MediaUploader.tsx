@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Loader2, Trash2, Upload } from "lucide-react";
+import { Check, Copy, Loader2, Trash2, Upload } from "lucide-react";
 
 interface MediaUploaderProps {
  label: string;
@@ -12,6 +12,7 @@ interface MediaUploaderProps {
  folder: string;
  accept?: "image" | "video" | "both";
  maxDimension?: number;
+ recommendedSize?: string;
  maxVideoMb?: number;
  onError: (message: string) => void;
 }
@@ -121,12 +122,26 @@ export function MediaUploader({
  folder,
  accept = "image",
  maxDimension = 1600,
+ recommendedSize,
  maxVideoMb = 100,
  onError,
 }: MediaUploaderProps) {
  const inputRef = useRef<HTMLInputElement>(null);
  const [progress, setProgress] = useState<number | null>(null);
  const [removing, setRemoving] = useState(false);
+ const [copied, setCopied] = useState(false);
+
+ const dimensionText = recommendedSize ?? `${maxDimension}px`;
+
+ async function handleCopyDimension() {
+ try {
+ await navigator.clipboard.writeText(dimensionText);
+ setCopied(true);
+ window.setTimeout(() => setCopied(false), 1800);
+ } catch {
+ onError("Could not copy dimension to clipboard.");
+ }
+ }
 
  const acceptMime =
  accept === "video"
@@ -276,13 +291,33 @@ export function MediaUploader({
  )}
  </div>
 
+ <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-[#26282d] pr-1.5 focus-within:bg-[#2c2e34] focus-within:ring-1 focus-within:ring-[#ff858c]/60">
  <input
  type="text"
  value={url}
  onChange={(e) => onChange({ url: e.target.value, publicId })}
  placeholder="https://res.cloudinary.com/... or /asset.webp"
- className="min-w-0 flex-1 rounded-lg bg-[#26282d] px-3 py-2 text-sm text-white placeholder:text-stone-400 focus:bg-[#2c2e34] focus:ring-1 focus:ring-[#ff858c]/60 focus:outline-none"
+ className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder:text-stone-400 focus:outline-none"
  />
+ <button
+ type="button"
+ onClick={handleCopyDimension}
+ title={`Copy recommended dimension (${dimensionText})`}
+ className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/5 px-2 py-1 text-[11px] font-medium text-stone-300 transition-colors hover:bg-[#bc1520] hover:text-white"
+ >
+ {copied ? (
+ <>
+ <Check className="size-3 text-emerald-400" />
+ <span className="text-emerald-300">Copied</span>
+ </>
+ ) : (
+ <>
+ <Copy className="size-3" />
+ <span>{dimensionText}</span>
+ </>
+ )}
+ </button>
+ </div>
 
  <input
  ref={inputRef}
